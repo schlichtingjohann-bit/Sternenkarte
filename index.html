@@ -10,56 +10,158 @@
    IDEA: eine drehbare Sternkarte, die live mit der Erde mitläuft
    PICTURE: der Himmel selbst, randlos; Nahansicht wächst am Objekt auf
    COLOUR and TYPE: Nachtblau-Schwarz, Sternweiß; Akzente Akkretions-Orange (Schwarze Löcher), Quasar-Cyan; Sora + Inter
-   LAYOUT: Vollbild-Himmel, Kopfzeile oben, Werkzeugleiste unten, Infokarte rechts bzw. als Bottom-Sheet */
-:root{color-scheme:dark;--bg:#04060d;--ink:#e9edf7;--mut:#9aa5bf;--line:#1d2640;--card:rgba(10,14,28,.92);--bh:#ff8a4c;--qs:#5fe0ff;--st:#ffd98a}
+   LAYOUT: Vollbild-Himmel. Oben: Zeit & Ort (antippbar) und Suche. Unten eine feste Leiste mit fünf Bereichen
+   (Himmel · Sonnensystem · Zeit · Ansicht · Entdecken), Zoom unten rechts, Infokarte rechts bzw. als Bottom-Sheet */
+:root{color-scheme:dark;--bg:#04060d;--ink:#e9edf7;--mut:#a1abc3;--line:#253150;--line2:#37466e;--card:rgba(10,15,29,.97);--glass:rgba(12,18,36,.84);--bh:#ff8a4c;--qs:#8ceaff;--st:#ffd98a;--acc:#8ceaff;--accbg:rgba(140,234,255,.13);--accln:rgba(140,234,255,.5);--barH:84px;--top:calc(env(safe-area-inset-top) + 64px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
-h1,h2,h3{font-family:Sora,Inter,sans-serif;font-weight:600;margin:0;line-height:1.1}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Sora,Inter,system-ui,sans-serif;font-weight:600;margin:0;line-height:1.15}
 button,input,select{font:inherit;color:inherit}
+button{touch-action:manipulation}
+:where(button,a,input,select,summary,canvas,[tabindex]):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+kbd{display:inline-block;min-width:22px;padding:3px 6px;border-radius:6px;border:1px solid var(--line2);border-bottom-width:2px;background:#0b1124;color:#cfd7ea;font:600 12px/1.1 Inter,system-ui,sans-serif;text-align:center}
 #sky{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 #sky:active{cursor:grabbing}
+
+/* ---------- Kopfzeile: Zeit & Ort, Suche ---------- */
+.top{position:fixed;z-index:7;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 12px) max(16px,env(safe-area-inset-right)) 18px max(16px,env(safe-area-inset-left));background:linear-gradient(#04060dd0,#04060d00);pointer-events:none}
+.top>button{pointer-events:auto}
+.top h1{flex:none;font-size:19px;letter-spacing:-.03em;white-space:nowrap}
+.status,.searchbtn{display:inline-flex;align-items:center;gap:8px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.status{flex:0 1 auto;padding:0 14px 0 12px;font-size:13.5px;color:#dbe2f1;font-variant-numeric:tabular-nums;max-width:460px;overflow:hidden}
+.status .part{display:inline-flex;align-items:center;gap:7px;min-width:0}
+.status .ic{width:16px;height:16px;color:var(--mut)}
+.status #locl{overflow:hidden;text-overflow:ellipsis}
+.status .sep{flex:none;width:1px;height:16px;background:var(--line2)}
+.searchbtn{flex:none;margin-left:auto;width:clamp(210px,24vw,320px);padding:0 8px 0 13px;color:var(--mut);font-size:14px}
+.searchbtn .sl{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis}
+.status:hover,.searchbtn:hover{border-color:var(--line2);background:rgba(20,29,54,.92)}
+.status.on,.searchbtn.on{border-color:var(--accln);background:#10283a}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3ddc84;margin-left:6px;vertical-align:1px;box-shadow:0 0 6px #3ddc84}
+
+/* ---------- Hauptleiste unten ---------- */
+.bar{position:fixed;z-index:8;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:5px;border-radius:20px;border:1px solid var(--line);background:rgba(9,14,28,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 12px 40px #0009}
+.tab{position:relative;display:flex;align-items:center;gap:8px;height:46px;padding:0 15px;border:0;border-radius:15px;background:transparent;color:#c2cbe0;cursor:pointer;font-size:14.5px;font-weight:500;white-space:nowrap;transition:background .15s,color .15s}
+.tab:hover{background:#ffffff0f;color:var(--ink)}
+.tab.on{background:var(--accbg);color:var(--acc)}
+.tab.cur{background:var(--acc);color:#04121a;font-weight:600}
+.tab .short{display:none}
+.tab.badge::after{content:"";position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--st);box-shadow:0 0 0 2px #0a0f1e}
+.bar .div{flex:none;width:1px;height:26px;margin:0 5px;background:var(--line2)}
+.zoomctl{position:fixed;z-index:5;right:max(16px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:2px;padding:5px;border-radius:18px;border:1px solid var(--line);background:rgba(9,14,28,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 12px 40px #0009}
+.zoomctl button{display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:13px;background:transparent;color:#c2cbe0;cursor:pointer}
+.zoomctl button:hover{background:#ffffff0f;color:var(--ink)}
+
+/* ---------- Schwebende Elemente ---------- */
+.float{position:fixed;z-index:5;top:var(--top);display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 10px;border-radius:20px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;font-size:14px;font-weight:500}
+.float:hover{border-color:var(--line2)}
+#sysBack{left:max(12px,env(safe-area-inset-left))}
+#hlChip{left:50%;transform:translateX(-50%);top:auto;bottom:calc(var(--barH) + 8px);max-width:min(440px,calc(100% - 24px));padding:0 14px;background:#0f3340;border-color:#2b7f93;color:#dff8ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block!important;line-height:38px}
+#hlChip[hidden]{display:none!important}
+#mm{position:fixed;z-index:3;left:max(12px,env(safe-area-inset-left));top:var(--top);width:112px;height:112px;border-radius:50%;cursor:pointer;touch-action:none;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#viewStatus{position:fixed;z-index:3;top:calc(var(--top) + 120px);left:max(12px,env(safe-area-inset-left));max-width:160px;font-size:11px;color:#c1cce2;pointer-events:none;text-shadow:0 1px 4px #000;line-height:1.5}
+body.solar #viewStatus,body.solar #mm{display:none!important}
+
+/* ---------- Sonnensystem-Werkzeugleiste ---------- */
+.ctxbar{position:fixed;z-index:5;left:max(12px,env(safe-area-inset-left));top:var(--top);display:flex;gap:6px;align-items:center}
+.tool{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 13px 0 11px;border-radius:13px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;font-size:13.5px;font-weight:500;color:#d5dcec;white-space:nowrap;transition:background .15s,border-color .15s}
+.tool .ic{width:18px;height:18px}
+.tool:hover{border-color:var(--line2)}
+.tool[aria-pressed=true],.tool.on{background:#12304a;border-color:var(--accln);color:var(--acc)}
+.pop{position:absolute;top:calc(100% + 8px);left:0;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - var(--top) - var(--barH) - 60px);overflow:auto;padding:4px 16px 14px;border-radius:18px;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 18px 60px #000b;animation:panel-in .16s ease-out}
+.pop .nt{margin:12px 0 0}
+
+/* ---------- Fenster (Panels) ---------- */
+.panel{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:var(--barH);width:min(470px,calc(100% - 24px));max-height:min(74dvh,calc(100dvh - var(--barH) - var(--top) - 8px));overflow:auto;overscroll-behavior:contain;padding:0 18px 18px;border-radius:20px;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 18px 60px #000b;scrollbar-width:thin;animation:panel-in .18s ease-out}
+#p-search{top:calc(var(--top) - 4px);bottom:auto;left:auto;right:max(12px,env(safe-area-inset-right));transform:none;width:min(460px,calc(100% - 24px));max-height:calc(100dvh - var(--top) - var(--barH))}
+.ptop{position:sticky;top:0;z-index:2;margin:0 -18px 4px;padding:12px 10px 12px 18px;background:#0a0f1d;border-bottom:1px solid #18223f}
+.phead{display:flex;align-items:center;gap:4px;min-height:40px}
+.phead h2{flex:1;font-size:17px}
+.phead h2:focus{outline:none}
+.px{display:grid;place-items:center;flex:none;width:40px;height:40px;border:0;border-radius:12px;background:transparent;color:var(--mut);cursor:pointer}
+.px:hover{background:#ffffff10;color:var(--ink)}
+.pback{margin-left:-8px}
+.ptabs{display:flex;gap:3px;margin:8px 8px 0 0;padding:3px;border-radius:13px;background:#060a16;border:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.ptabs::-webkit-scrollbar{display:none}
+.ptabs button,.seg button{flex:1 0 auto;min-height:36px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--mut);font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.ptabs button:hover,.seg button:hover{color:var(--ink)}
+.ptabs button.on,.seg button.on{background:#1a2947;color:var(--ink);box-shadow:inset 0 0 0 1px #34477a}
+.seg{display:flex;gap:3px;padding:3px;border-radius:13px;background:#060a16;border:1px solid var(--line)}
+.seg button{flex:1 1 0;min-height:38px}
+.sec{margin:18px 0 8px;font:600 11.5px/1.2 Inter,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#8793ad}
+.sec label{font:inherit;color:inherit}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips{gap:6px}
+.chip{min-height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:#0d1430;cursor:pointer;font-size:14px;transition:background .15s,border-color .15s}
+.chip:hover{border-color:var(--line2)}
+.chip.on{background:#173a50;border-color:#4aa3bb;color:#e6fbff}
+input[type=search],input[type=number],input[type=datetime-local],select{width:100%;min-height:44px;font-size:16px;background:#080d1e;border:1px solid var(--line);border-radius:12px;padding:0 12px}
+input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--acc);background:transparent}
+label.f{display:block;font-size:13px;color:#bdc8df;margin-top:10px}
+.nt{color:#b0bcd4;font-size:12.5px;line-height:1.45}
+.panel p.nt{margin:8px 0 0}
+.field{position:relative;margin-top:4px}
+.field .ic{position:absolute;left:12px;top:50%;margin-top:-10px;color:var(--mut);pointer-events:none}
+.field input{padding-left:42px}
+.scale{display:flex;justify-content:space-between}
+.nowcard{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin-top:4px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,#0f1832,#0a1126)}
+.ttd{font:600 17px/1.3 Sora,Inter,system-ui,sans-serif}
+.btn.is-live{background:#0f2f22;border-color:#2c7a52;color:#bff5d6}
+.tgls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tgl,.swrow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;padding:6px 10px 6px 12px;border-radius:12px;border:1px solid var(--line);background:#0b1124;cursor:pointer;text-align:left;font-size:14px;line-height:1.25;transition:background .15s,border-color .15s}
+.tgl:hover,.swrow:hover{border-color:var(--line2)}
+.tgl.on{background:#0e1d33;border-color:#2f5a72}
+.swrow{margin-top:8px}
+.swrow>span{display:flex;flex-direction:column;gap:2px}
+.swrow small{color:var(--mut);font-size:12px}
+.sw{width:38px;height:22px;border-radius:11px;background:#28324f;position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#9aa5bf;transition:left .2s,background .2s}
+.on>.sw,[aria-checked=true]>.sw{background:#1d6b80}
+.on>.sw::after,[aria-checked=true]>.sw::after{left:19px;background:var(--acc)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:116px;padding:14px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,#101a35,#0b1227);cursor:pointer;text-align:left;transition:border-color .15s,background .15s,transform .15s}
+.tile:hover{border-color:var(--line2);background:linear-gradient(180deg,#14203f,#0d152c)}
+.tile:active{transform:scale(.98)}
+.tile .ic{width:26px;height:26px;margin-bottom:8px;color:var(--c,var(--acc))}
+.tile b{font:600 15px/1.2 Sora,Inter,system-ui,sans-serif}
+.tile small{color:var(--mut);font-size:12.5px;line-height:1.35}
+.rows{display:flex;flex-direction:column;gap:2px}
+.rows button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 10px;border:0;border-radius:12px;background:transparent;text-align:left;cursor:pointer}
+.rows button:hover{background:#121a38}
+.rows button>span{flex:1;display:flex;flex-direction:column;font-weight:500;line-height:1.3}
+.rows small{color:var(--mut);font-size:12.5px;font-weight:400}
+.rows .ic{color:var(--mut)}
+.keys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center;margin:0;font-size:14px;color:#cdd4e6}
+.keys dt{display:flex;gap:4px}.keys dd{margin:0}
+.list{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.list button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;min-height:46px;padding:6px 10px;border:0;border-radius:10px;background:transparent;cursor:pointer}
+.list button:hover{background:#121a38}
+.list small{color:var(--mut);white-space:normal;max-width:54%;text-align:right}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:rgba(16,22,42,.9);cursor:pointer;font-size:15px;white-space:nowrap;transition:background .18s,border-color .18s,transform .18s}
+.btn:hover{border-color:var(--line2)}
+.btn:active,.chip:active,.tool:active,.tab:active{transform:scale(.97)}
+.btn.on{background:#18384d;border-color:#4296ac}
+.btn.qs{background:var(--acc);color:#04121a;border-color:var(--acc);font-weight:600}
+.backbtn{flex:none;padding:0 16px 0 10px}
+.wide{width:100%}
 #p-wissen .know{margin:8px 0;border:1px solid #26375a;border-radius:12px;background:#0b1528}
 #p-wissen summary{padding:9px 12px;min-height:44px;cursor:pointer;font-weight:650;font-size:14px}
 #p-wissen .know p{margin:0;padding:0 12px 8px;font-size:13px;color:#d9e3f7}
 #p-wissen a{color:#8ceaff;text-underline-offset:2px}
-#p-wissen summary:focus-visible,#p-wissen a:focus-visible{outline:2px solid #8ceaff;outline-offset:2px}
-#p-legend h3{margin:12px 0 7px;font-size:13px;color:#dbe7fd}
+#p-legend h3{margin:14px 0 8px;font-size:13px;color:#dbe7fd}
 #p-legend .lg-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;list-style:none;padding:0;margin:0}
 #p-legend li{display:flex;align-items:center;gap:7px;font-size:12px;line-height:1.28}
 #p-legend svg{flex:none;width:24px;height:20px}
-#p-legend .lg-close{min-width:44px;min-height:44px}
 @media(max-width:350px){#p-legend .lg-list{grid-template-columns:1fr}}
-.bar .camzoom{display:inline-flex;gap:4px;flex:none}
-.bar .camzoom .btn{width:44px;min-height:44px;padding:0;font-size:21px;line-height:1}
-.bar .camzoom .btn:focus-visible,#orbitReset:focus-visible{outline:2px solid #8ceaff;outline-offset:2px}
-@media(max-width:460px){.bar:has(.camzoom){flex-wrap:wrap}}
-.top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 12px) max(16px,env(safe-area-inset-right)) 28px max(16px,env(safe-area-inset-left));background:linear-gradient(#04060de6,#04060d00);display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;pointer-events:none}
-.top h1{font-size:22px}
-.top .meta{color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums}
-.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3ddc84;margin-left:6px;vertical-align:1px;box-shadow:0 0 6px #3ddc84}
-.head{cursor:default}.tog{display:none}
-@media(max-width:820px){#info{padding:12px 16px 16px;transition:max-height .25s}#info .head{cursor:pointer;touch-action:none}#info.min{overflow:hidden}#info.min>:not(.head):not(.x){display:none}.tog{display:block;width:40px;height:4px;border-radius:2px;background:#3a4670;margin:0 auto 8px}#info h2{font-size:22px}}
-@media(prefers-reduced-motion:reduce){#info{transition:none}}
-.bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px max(12px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 12px) max(12px,env(safe-area-inset-left));background:linear-gradient(#04060d00,#04060df0 40%)}
-.btn{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:rgba(16,22,42,.85);cursor:pointer;font-size:15px;white-space:nowrap}
-.btn:hover{border-color:#34406a}.btn:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--qs);outline-offset:2px}
-.btn.on{background:#1b2a52;border-color:#4a63a8}
-.btn.qs{background:var(--qs);color:#04121a;border-color:var(--qs);font-weight:600}
-.panel{z-index:6;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 76px);width:min(440px,calc(100% - 24px));max-height:56vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;backdrop-filter:blur(8px)}
+.about p{font-size:14px;color:#cdd4e6;margin:0 0 10px}.about a{color:var(--qs)}
 
-.panel h2{font-size:18px;margin-bottom:10px}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:#0f1530;cursor:pointer;font-size:14px}
-.chip.on{background:#203466;border-color:#5571c0}
-input[type=search],input[type=number],select{width:100%;min-height:44px;font-size:16px;background:#0b1024;border:1px solid var(--line);border-radius:12px;padding:0 12px}
-label.f{display:block;font-size:13px;color:var(--mut);margin-top:8px}
-.list{display:flex;flex-direction:column;gap:2px;margin-top:8px}
-.list button{display:flex;justify-content:space-between;gap:12px;text-align:left;min-height:44px;padding:6px 10px;border:0;border-radius:10px;background:transparent;cursor:pointer}
-.list button:hover{background:#121a38}
-.list small{color:var(--mut);white-space:nowrap}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px}
-#info{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 108px);z-index:4;width:360px;max-height:calc(100% - 180px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;backdrop-filter:blur(8px)}
+/* ---------- Infokarte ---------- */
+.head{cursor:default}.tog{display:none}
+#info{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(var(--top) + 4px);z-index:4;width:360px;max-height:calc(100% - var(--top) - var(--barH) - 12px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 12px 50px #0007;overscroll-behavior:contain;scrollbar-width:thin;animation:panel-in .2s ease-out}
 #info .kind{font-size:13px;font-weight:600;letter-spacing:.01em}
 #info h2{font-size:28px;margin:4px 0 2px;text-wrap:balance}
 #info .sub{color:var(--mut);font-size:14px}
@@ -70,21 +172,12 @@ label.f{display:block;font-size:13px;color:var(--mut);margin-top:8px}
 .sd{border-radius:12px;font-size:14px;color:#cdd4e6;margin-top:6px;min-height:1em}.list.sys button.moon{padding-left:28px;min-height:38px}.list.sys button.moon small{font-size:12px}.list.sys button.on{background:#16204a}
 .cmp{margin-top:12px}.cmp div{display:grid;grid-template-columns:7em minmax(0,1fr);align-items:center;gap:8px;font-size:13px;color:var(--mut);margin:4px 0}
 .cmp i{display:block;height:8px;border-radius:4px;background:#3a4670}
-.x{float:right;width:44px;height:44px;margin:-10px -10px 0 0;border:0;background:none;font-size:26px;cursor:pointer;color:var(--mut)}
-[hidden]{display:none!important}
-input[type=range]{width:100%;height:44px;accent-color:#5fe0ff;background:transparent}
-.float{position:fixed;top:calc(env(safe-area-inset-top) + 52px);display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 10px;border-radius:22px;border:1px solid var(--line);background:rgba(16,22,42,.88);cursor:pointer;font-size:14px;z-index:5}
-.float:focus-visible{outline:2px solid var(--qs);outline-offset:2px}
-#home{right:max(12px,env(safe-area-inset-right))}#hlChip{right:max(12px,env(safe-area-inset-right));max-width:calc(100% - 136px)!important;top:calc(env(safe-area-inset-top) + 104px);background:#123a46;border-color:#2b7f93;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block!important;line-height:44px}#hlChip[hidden]{display:none!important}@media(min-width:601px){#hlChip{right:auto;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 52px)}}#sysBack{left:calc(max(12px,env(safe-area-inset-left)) + 122px);padding:0 16px}@media(max-width:600px){#sysBack{left:calc(max(12px,env(safe-area-inset-left)) + 106px)}}
-#mm{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 52px);width:112px;height:112px;border-radius:50%;cursor:pointer;touch-action:none;box-shadow:0 4px 18px rgba(0,0,0,.5)}
-.menu{display:flex;flex-direction:column;gap:2px}
-.menu button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:54px;padding:8px 12px;border:0;border-radius:12px;background:transparent;text-align:left;cursor:pointer}
-.menu button:hover{background:#121a38}.menu button span{font-weight:500}.menu small{color:var(--mut);font-size:13px}
-.menu button[role=switch]{flex-direction:row;justify-content:space-between;align-items:center}
-.sw{width:42px;height:24px;border-radius:12px;background:#2a3356;position:relative;flex:none}.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#9aa5bf;transition:left .2s}
-[aria-checked=true] .sw{background:#1d6b80}[aria-checked=true] .sw::after{left:21px;background:#5fe0ff}
-.back{border:0;background:none;color:var(--qs);min-height:40px;padding:0 4px;cursor:pointer;font-size:15px;margin:-8px 0 2px -4px}
-.nt{color:var(--mut);font-size:12px}.about p{font-size:14px;color:#cdd4e6;margin:0 0 10px}.about a{color:var(--qs)}
+.x{float:right;width:44px;height:44px;margin:-10px -10px 0 0;border:0;border-radius:12px;background:none;font-size:26px;cursor:pointer;color:var(--mut)}
+.x:hover{color:var(--ink);background:#ffffff10}
+@media(max-width:820px){#hlChip{left:auto;right:max(12px,env(safe-area-inset-right));transform:none;top:var(--top);bottom:auto;max-width:calc(100% - 148px)}#info{left:12px;right:12px;width:auto;top:auto;bottom:var(--barH);max-height:min(48dvh,calc(100dvh - var(--barH) - var(--top) - 8px));padding:12px 16px 16px;transition:max-height .25s}#info .head{cursor:pointer;touch-action:none}#info.min{overflow:hidden}#info.min>:not(.head):not(.x){display:none}.tog{display:block;width:40px;height:4px;border-radius:2px;background:#3a4670;margin:0 auto 8px}#info h2{font-size:22px}}
+@media(prefers-reduced-motion:reduce){#info{transition:none}}
+
+/* ---------- Vollbild-Ansichten (unverändert in der Funktion) ---------- */
 .cvrot{display:flex;gap:8px;align-items:center}.cvrot .btn{width:44px;padding:0;flex:none}.cvrot input{flex:1}
 .cvsel{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(10,14,28,.92);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;gap:12px;align-items:center;font-size:14px}.cvsel canvas{position:static!important;width:64px!important;height:64px!important;flex:none}.cvsel b{font-family:Sora,sans-serif;font-size:16px}.cvsel .cvx{margin-left:auto;align-self:flex-start;border:0;background:none;color:var(--mut);font-size:22px;cursor:pointer;width:36px;height:36px}.cvsel .mut{color:var(--mut);font-size:13px}.cvsel .act{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .cvfacts{background:#0b1024;border:1px solid var(--line);border-radius:16px;padding:14px}.cvfacts h3{font-size:18px;margin:0 0 8px}.cvfacts dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0 0 8px;font-size:14px}.cvfacts dt{color:var(--mut)}.cvfacts dd{margin:0;text-align:right}.cvfacts ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:#cdd4e6}.cvfacts li{margin:4px 0}
@@ -96,104 +189,263 @@ input[type=range]{width:100%;height:44px;accent-color:#5fe0ff;background:transpa
 .szctl{display:flex;gap:10px;align-items:center;max-width:640px;margin:12px auto 0}.szctl input{flex:1}.szctl .btn{width:48px;padding:0;font-size:22px}
 .szt{max-width:640px;margin:6px auto 0;text-align:center}.szt b{font-family:Sora,sans-serif;font-size:24px;display:block}.szt span{color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums}.szt p{margin:8px 0 0;color:#cdd4e6}
 #tour{position:fixed;inset:0;z-index:50}#tour.noring{background:rgba(2,4,10,.62)}
-#tring{position:absolute;border:2px solid var(--qs);border-radius:26px;box-shadow:0 0 0 200vmax rgba(2,4,10,.62);pointer-events:none;transition:all .3s}
+#tring{position:absolute;border:2px solid var(--qs);border-radius:22px;box-shadow:0 0 0 200vmax rgba(2,4,10,.62);pointer-events:none;transition:all .3s}
 #tcard{position:absolute;left:50%;transform:translateX(-50%);width:min(420px,calc(100% - 24px));background:#0c1226;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 #tcard h3{font-size:20px;margin:4px 0 6px}#tcard p{margin:0;color:#cdd4e6;font-size:15px}.tst{font-size:13px;color:var(--mut)}#tcard .row{justify-content:flex-end;margin:14px 0 0}
-@media(prefers-reduced-motion:reduce){#tring,.sw::after{transition:none}}
-@media(max-width:600px){#mm{width:96px;height:96px}}
 #map,#size,#galaxy,#conv{z-index:20;position:fixed;inset:0;background:#03050b;overflow:auto;padding:calc(env(safe-area-inset-top) + 16px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 24px) max(16px,env(safe-area-inset-left))}
-.mhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start;max-width:1240px;margin:0 auto}
+.mhead{display:flex;gap:16px;align-items:flex-start;max-width:1240px;margin:0 auto}
+.mhead>div{flex:1}
 .mhead h2{font-size:clamp(24px,4vw,38px)}
-.mhead p{color:var(--mut);margin:6px 0 0;max-width:62ch;font-size:15px}
+.mhead p{color:var(--mut);margin:6px 0 0;max-width:72ch;font-size:15px}
 .mgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;max-width:1240px;margin:16px auto 0}
 .fig{position:relative;aspect-ratio:1;max-height:78vh;width:100%}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:8px}
-@media(max-width:820px){#info{left:12px;right:12px;width:auto;top:auto;bottom:calc(env(safe-area-inset-bottom) + 76px);max-height:48vh}.mgrid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.top h1{font-size:19px}.bar{gap:6px;flex-wrap:nowrap}.btn{padding:0 11px;font-size:14px}#info h2{font-size:24px}}
+@media(max-width:820px){.mgrid{grid-template-columns:minmax(0,1fr)}}
 #bh3{position:fixed;inset:0;z-index:20;background:#000;color:#ECE6D8}
 #bh3 .b3c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#bh3 .b3h{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 16px) 64px 40px 20px;pointer-events:none;background:linear-gradient(#000a,#0000)}
+#bh3 .b3h{position:absolute;left:0;right:0;top:0;z-index:1;padding:calc(env(safe-area-inset-top) + 16px) 64px 40px 20px;pointer-events:none;background:linear-gradient(#000a,#0000)}
 #bh3 .kind{font-size:13px;font-weight:600;color:#ff8a4c}
 #bh3 h2{font-size:30px;margin:2px 0}
 #bh3 #b3d{font-size:14px;color:#cdd4e6;margin:0}
 #bh3 .x{position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 14px);margin:0;color:#ECE6D8;z-index:2}
 #bh3 .b3m{position:absolute;inset:0;display:grid;place-items:center;padding:32px;text-align:center;font-size:17px;color:#cdd4e6;pointer-events:none}
-#bh3 .b3f{position:absolute;left:0;right:0;bottom:0;padding:40px 20px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(#0000,#000c);pointer-events:none}
+#bh3 .b3f{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:40px 20px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(#0000,#000c);pointer-events:none}
 #bh3 .b3f p{margin:0 0 8px;font-size:14px;color:#cdd4e6;max-width:60ch}
 #bh3 .b3f .b3i{font-size:12px;color:#8f97ab;margin:8px 0 0}
-#bh3 .b3t{display:flex;gap:8px;pointer-events:auto}
+#bh3 .b3t{display:flex;flex-wrap:wrap;gap:8px;pointer-events:auto}
 #bh3 .b3t button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #ffffff30;background:#ffffff10;color:#8f97ab;font:inherit;font-size:14px;cursor:pointer}
 #bh3 .b3t button[aria-pressed="true"]{color:#ECE6D8;border-color:#ff8a4c;background:#ff8a4c22}
 .b3btn{margin-top:8px;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid #ff8a4c80;background:#ff8a4c1f;color:#ffd2b8;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.b3fallback{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#lab{position:fixed;inset:0;z-index:30;overflow:auto;background:#050810;padding:calc(env(safe-area-inset-top) + 16px) max(14px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 20px) max(14px,env(safe-area-inset-left));overscroll-behavior:contain}#lab .labWrap{max-width:1200px;margin:auto}.labHead{display:flex;justify-content:flex-start;gap:16px;align-items:flex-start}.labHead>div{flex:1}.labHead h2{font-size:clamp(23px,4vw,36px);margin:4px 0}.labHead .btn{flex:none}.labEyebrow{font-size:11px;color:#8ceaff;text-transform:uppercase;letter-spacing:.16em;font-weight:600}#labTabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0;scrollbar-width:thin}#labTabs button{flex:none;white-space:nowrap}.labGrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:14px}.labScene{position:relative;background:#060b17;border:1px solid #233450;border-radius:18px;overflow:hidden;height:clamp(260px,59vh,620px)}#labCanvas{width:100%;height:100%;display:block;touch-action:none}.labAside{display:flex;flex-direction:column;gap:10px}.labCard{border:1px solid #233450;background:#0b1324;border-radius:14px;padding:14px}.labCard h3{font-size:16px;margin:0 0 8px}.labCard p{font-size:13px;color:#b4c2db;margin:6px 0}.labControl{display:block;margin:8px 0 2px;color:#cbd7eb;font-size:13px}.labControl output{float:right;color:#8ceaff;font-variant-numeric:tabular-nums}.labControl input{display:block;height:34px}.labRead{font-size:13px;line-height:1.6;font-variant-numeric:tabular-nums}.labRead b{color:#8ceaff}.labActions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.labNote{color:#9eabc4;font-size:12px;line-height:1.5;margin:10px 0}.labCard .chip{min-height:38px}.labScene canvas:focus-visible{outline:2px solid #8ceaff;outline-offset:-4px}@media(max-width:760px){.labGrid{grid-template-columns:1fr}.labScene{height:clamp(250px,45dvh,520px)}.labAside{display:grid;grid-template-columns:1fr}}@media(max-height:480px) and (min-width:650px){.labScene{height:300px}.labGrid{grid-template-columns:minmax(0,1.4fr) minmax(230px,1fr)}}
+@keyframes panel-in{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
 
-/* Planetarium 2.0: ruhige, kontrastreiche Navigation */
-:root{--card:rgba(10,15,29,.96);--line:#2a3653;--barH:76px;--qs:#8ceaff}
-.top{z-index:3;padding-bottom:30px}.top h1{font-size:clamp(18px,3vw,24px);letter-spacing:-.04em}.top .meta{font-size:12px}
-.bar{z-index:8;align-items:center;padding-top:14px;gap:7px}.btn,.chip,.float{transition:background .18s,border-color .18s,transform .18s}.btn:active,.chip:active,.float:active{transform:scale(.97)}
-.btn.qs{background:#8ceaff;border-color:#8ceaff}.btn.on,.chip.on{background:#18384d;border-color:#4296ac}.btn:focus-visible,.chip:focus-visible,.float:focus-visible{outline-offset:3px}
-.panel{bottom:var(--barH);max-height:min(70dvh,calc(100dvh - var(--barH) - 20px));box-shadow:0 15px 60px #0009;overscroll-behavior:contain;animation:panel-in .2s ease-out}
-#info{box-shadow:0 12px 50px #0007;overscroll-behavior:contain;scrollbar-width:thin;animation:panel-in .2s ease-out}.list button{align-items:center}.list small{white-space:normal;max-width:54%;text-align:right}.nt{color:#b0bcd4}
-#viewStatus{position:fixed;top:calc(env(safe-area-inset-top) + 170px);left:max(12px,env(safe-area-inset-left));max-width:155px;font-size:11px;color:#c1cce2;pointer-events:none;text-shadow:0 1px 4px #000;z-index:3;line-height:1.5}
-#skyBack{font-weight:600}.viewmode{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.viewmode .chip{flex:1}.panel label{color:#bdc8df}
-#bh3 .b3t{flex-wrap:wrap}#bh3 .b3h{z-index:1}#bh3 .b3f{z-index:1}.b3fallback{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-@keyframes panel-in{from{opacity:0}to{opacity:1}}@media(max-width:820px){#info{bottom:var(--barH);max-height:min(47dvh,calc(100dvh - var(--barH) - 20px))}.top{gap:3px 10px}.top .meta{font-size:11px}.bar .btn{padding:0 12px;font-size:13px}.list small{font-size:12px}#viewStatus{top:calc(env(safe-area-inset-top) + 158px)}}
-@media(max-width:380px){.bar{gap:4px;padding-left:6px;padding-right:6px}.bar .btn{padding:0 9px;font-size:12px}#home{font-size:12px;padding:0 10px}.top .meta{font-size:10px}}
-@media(max-height:480px){#info{max-height:calc(100dvh - var(--barH) - 108px);top:104px;bottom:auto;width:min(300px,40vw);right:10px;left:auto}.panel{max-height:calc(100dvh - var(--barH) - 12px)}#mm{width:76px;height:76px}#viewStatus{top:140px}.fig{max-height:62vh}}
+/* ---------- Tablet: kompakte Leiste mit Symbol über Beschriftung ---------- */
+@media(max-width:1000px){
+.tab{flex-direction:column;justify-content:center;gap:3px;width:80px;height:56px;padding:0 4px;font-size:11.5px;border-radius:14px}
+.tab .ic{width:21px;height:21px}
+.bar .div{height:34px;margin:0 3px}
+.zoomctl button{width:44px;height:56px}
+}
+/* ---------- Handy: Leiste über die ganze Breite ---------- */
+@media(max-width:760px){
+.bar{left:0;right:0;bottom:0;transform:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:4px max(4px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 4px) max(4px,env(safe-area-inset-left));border-radius:0;border-width:1px 0 0;background:rgba(7,11,22,.96);box-shadow:none}
+.bar .div{display:none}
+.tab{width:auto;height:56px;font-size:11px;color:#aeb8cf}
+.tab,.tab:hover,.tab.on,.tab.cur{background:transparent}
+.tab>*{position:relative;z-index:1}
+.tab::before{content:"";position:absolute;top:4px;left:50%;width:54px;height:30px;margin-left:-27px;border-radius:15px;background:transparent;transition:background .15s}
+.tab.on,.tab.cur{color:var(--acc)}
+.tab.cur{font-weight:600}
+.tab.cur::before{background:var(--accbg)}
+.tab.badge::after{top:5px;right:calc(50% - 26px)}
+.zoomctl{flex-direction:column-reverse;right:max(10px,env(safe-area-inset-right));bottom:calc(var(--barH) + 10px);padding:4px;border-radius:16px}
+.zoomctl button{width:42px;height:42px}
+body.info-open .zoomctl{display:none}
+.panel{width:calc(100% - 16px);bottom:calc(var(--barH) + 2px)}
+}
+@media(max-width:600px){
+:root{--top:calc(env(safe-area-inset-top) + 60px)}
+.top{padding-top:calc(env(safe-area-inset-top) + 10px);gap:8px}
+.top h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.status{max-width:none}
+.searchbtn{width:40px;padding:0;justify-content:center}
+.searchbtn .sl,.searchbtn kbd{display:none}
+#mm{width:92px;height:92px}
+#viewStatus{top:calc(var(--top) + 98px);max-width:130px}
+#hlChip{max-width:calc(100% - 128px)}
+.tool.ico{width:40px;padding:0}
+.tool.ico span{display:none}
+#p-search{left:8px;right:8px;width:auto}
+.mhead,.labHead{flex-direction:column;gap:10px}
+.btn{padding:0 12px;font-size:14px}
+#info h2{font-size:24px}
+}
+@media(max-width:380px){.tab .full{display:none}.tab .short{display:inline}.tool{padding:0 10px;font-size:12.5px}.tgls{grid-template-columns:1fr}}
+/* ---------- Querformat mit wenig Höhe ---------- */
+@media(max-height:480px) and (min-width:761px){
+:root{--top:calc(env(safe-area-inset-top) + 58px)}
+.tab{flex-direction:row;width:auto;height:42px;padding:0 12px;font-size:13px;gap:7px}
+.tab .ic{width:19px;height:19px}
+.bar .div{height:24px}
+.zoomctl button{width:42px;height:42px}
+#info{max-height:calc(100dvh - var(--barH) - var(--top) - 8px);top:var(--top);bottom:auto;width:min(300px,40vw);right:10px;left:auto}
+#mm{width:76px;height:76px}#viewStatus{top:calc(var(--top) + 82px)}.fig{max-height:62vh}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-/* V3: independent simulation laboratory and orbit controls */
-@media(max-width:600px){body.solar #orbitControls{top:calc(env(safe-area-inset-top) + 103px);max-width:calc(100vw - 24px)}}
-#orbitControls{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 65px);z-index:5;display:flex;flex-wrap:wrap;gap:5px;max-width:min(560px,calc(100vw - 175px))}#orbitControls .chip{min-height:34px;padding:0 10px;font-size:12px;background:#101a30e8}#orbitControls .chip.on{background:#21475b}#orbitControls .orbitHint{width:100%;font-size:11px;color:#aabbd5;text-shadow:0 1px 4px #000;line-height:1.35}body.solar #mm{display:none!important}body.solar #viewStatus{display:none}
-#lab{position:fixed;inset:0;z-index:30;overflow:auto;background:#050810;padding:calc(env(safe-area-inset-top) + 16px) max(14px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 20px) max(14px,env(safe-area-inset-left));overscroll-behavior:contain}#lab .labWrap{max-width:1200px;margin:auto}.labHead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.labHead h2{font-size:clamp(23px,4vw,36px);margin:4px 0}.labHead .btn{flex:none}.labEyebrow{font-size:11px;color:#8ceaff;text-transform:uppercase;letter-spacing:.16em;font-weight:600}#labTabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0;scrollbar-width:thin}#labTabs button{flex:none;white-space:nowrap}.labGrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:14px}.labScene{position:relative;background:#060b17;border:1px solid #233450;border-radius:18px;overflow:hidden;height:clamp(260px,59vh,620px)}#labCanvas{width:100%;height:100%;display:block;touch-action:none}.labAside{display:flex;flex-direction:column;gap:10px}.labCard{border:1px solid #233450;background:#0b1324;border-radius:14px;padding:14px}.labCard h3{font-size:16px;margin:0 0 8px}.labCard p{font-size:13px;color:#b4c2db;margin:6px 0}.labControl{display:block;margin:8px 0 2px;color:#cbd7eb;font-size:13px}.labControl output{float:right;color:#8ceaff;font-variant-numeric:tabular-nums}.labControl input{display:block;height:34px}.labRead{font-size:13px;line-height:1.6;font-variant-numeric:tabular-nums}.labRead b{color:#8ceaff}.labActions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.labNote{color:#9eabc4;font-size:12px;line-height:1.5;margin:10px 0}.labCard .chip{min-height:38px}.labScene canvas:focus-visible{outline:2px solid #8ceaff;outline-offset:-4px}@media(max-width:760px){.labGrid{grid-template-columns:1fr}.labScene{height:clamp(250px,45dvh,520px)}.labAside{display:grid;grid-template-columns:1fr}.labHead .btn{font-size:12px;padding:0 9px}}@media(max-height:480px) and (min-width:650px){.labScene{height:300px}.labGrid{grid-template-columns:minmax(0,1.4fr) minmax(230px,1fr)}#orbitControls{top:58px;max-width:calc(100vw - 155px)}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-sky" viewBox="0 0 24 24"><path d="M12 3.5l1.4 3.9 3.9 1.4-3.9 1.4L12 14.1l-1.4-3.9-3.9-1.4 3.9-1.4z"/><path d="M18.6 12.6v2.8M17.2 14h2.8"/><path d="M3 20h18"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="10" ry="4.4" transform="rotate(-20 12 12)"/><circle cx="20.9" cy="8" r="1.6" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3.5l8.5 4.6L12 12.7 3.5 8.1z"/><path d="M3.5 12.2l8.5 4.6 8.5-4.6"/><path d="M3.5 16.2l8.5 4.6 8.5-4.6"/></symbol>
+<symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.6 8.4l-2 5.2-5.2 2 2-5.2z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.5 15.5L20 20"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.2-5.4-6.2-10.6a6.2 6.2 0 0 1 12.4 0C18.2 15.6 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.2"/></symbol>
+<symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5.5 12h13"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.8" cy="7" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.8" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.8" cy="17" r="1.1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-top" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="i-quasar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/><path d="M6.3 6.3l1.6 1.6M16.1 16.1l1.6 1.6M6.3 17.7l1.6-1.6M16.1 7.9l1.6-1.6" opacity=".55"/></symbol>
+<symbol id="i-galaxy" viewBox="0 0 24 24"><path d="M12 12.6c1.2 0 1.8-1.4.9-2.3-1.2-1.2-3.5-.4-3.7 1.6-.3 2.6 2.6 4.4 5.2 3.6 3.4-1 4.4-5.2 2.3-7.9C14.6 4.8 9.4 4.6 6.6 7.6c-3 3.2-2.2 8.6 1.6 11"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.6A7.8 7.8 0 1 1 9.4 4.5a6.2 6.2 0 0 0 10.1 10.1z"/></symbol>
+<symbol id="i-size" viewBox="0 0 24 24"><circle cx="6.8" cy="16" r="3"/><circle cx="15.8" cy="12.5" r="6.5"/><path d="M2.5 21h19"/></symbol>
+<symbol id="i-lab" viewBox="0 0 24 24"><path d="M9.5 3.5h5M10.5 3.5v6L5 18.4a1.5 1.5 0 0 0 1.3 2.1h11.4a1.5 1.5 0 0 0 1.3-2.1l-5.5-8.9v-6"/><path d="M7.4 14.5h9.2"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5h10.5a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h10.5"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.1"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M10.2 8.8l5 3.2-5 3.2z"/></symbol>
+<symbol id="i-legend" viewBox="0 0 24 24"><circle cx="6" cy="7" r="1.7"/><path d="M10.5 7h9M4.5 12h3M10.5 12h9M4.5 17.5l1.5-1.5 1.5 1.5M10.5 17h9"/></symbol>
+</defs></svg>
 <canvas id="sky" aria-label="Interaktiver Sternhimmel"></canvas>
 <header class="top">
   <h1>Sternhimmel live</h1>
-  <span class="meta" id="clock"></span>
-  <span class="meta" id="locl"></span>
+  <button type="button" class="status" id="statusBtn" data-p="p-time" aria-haspopup="dialog" aria-expanded="false" title="Zeit und Beobachtungsort einstellen">
+    <span class="part tpart"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span id="clock"></span></span><span class="sep" aria-hidden="true"></span><span class="part lpart"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span id="locl"></span></span>
+  </button>
+  <button type="button" class="searchbtn" id="searchBtn" data-p="p-search" aria-haspopup="dialog" aria-expanded="false" aria-keyshortcuts="/" aria-label="Objekt suchen" title="Objekt suchen (Taste /)">
+    <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="sl">Objekt suchen …</span><kbd aria-hidden="true">/</kbd>
+  </button>
 </header>
 
 <aside id="info" hidden aria-label="Objektinformationen"></aside>
-<div id="viewStatus"></div>
-<div id="orbitControls" hidden aria-label="Sonnensystem-Kamera"><button class="chip on" id="orbitRotate" aria-pressed="true">Drehen</button><button class="chip" id="orbitTilt" aria-pressed="false">Höhe ×6</button><button class="chip" id="orbitTop">Draufsicht</button><button type="button" class="chip" id="orbitReset">Kamera zurücksetzen</button><button class="chip" id="orbitInner">Innere Planeten</button><button class="chip on" id="orbitScale" aria-pressed="true">Kompakte Abstände</button><button class="chip" id="orbitData">Objekte</button><span class="orbitHint" id="orbitHint">Ziehen: 3D drehen · Zoom: Mausrad / zwei Finger<br>Abstände maßstäblich, Körper vergrößert.</span></div>
-
-<div class="panel" id="p-search" hidden>
-  <h2>Objekt suchen</h2>
-  <input type="search" id="q" placeholder="Name, Sternbild, Planet … z. B. Betelgeuse, Orion, Saturn" autocomplete="off">
-  <div class="row" id="qcats"></div>
-  <p class="nt" id="qcount" style="margin:6px 0 0"></p>
-  <div class="list" id="qres"></div>
-</div>
-<div class="panel" id="p-menu" hidden>
-  <h2>Menü</h2>
-  <div class="menu">
-    <button data-go="p-hl"><span>Hervorheben</span><small id="mhl">Nur bestimmte Objekte zeigen</small></button>
-    <button data-go="p-time"><span>Zeitreise</span><small>Himmel vor- und zurückspulen</small></button>
-    <button data-go="p-tonight"><span>Heute Nacht sehenswert</span><small>Was wann am höchsten steht</small></button>
-    <button id="openLab"><span>Physik-Labor · 6 Modi</span><small>Pulsare, Sternentwicklung, Planet X, Gravitationslinsen, Universum, Relativität</small></button><button id="openSize"><span>Größenvergleich</span><small>Größenleiter oder zwei Körper nebeneinander</small></button>
-    <button id="openGal"><span>Milchstraße von außen</span><small>Wo wir in unserer Galaxie stehen</small></button>
-    <button data-go="p-loc"><span>Beobachtungsort</span><small id="mloc"></small></button>
-    <button data-go="p-layers"><span>Ebenen</span><small>Sterne, Linien, Beschriftungen …</small></button>
-    <button id="mmTog" role="switch" aria-checked="true"><span>Minikarte</span><i class="sw"></i></button>
-    <button id="startTour"><span>Anleitung</span><small>Kurze Tour durch die Bedienung</small></button>
-    <button data-go="p-wissen"><span>Weltraumwissen</span><small>Sterne, Schwarze Löcher, Quasare und mehr</small></button>
-    <button data-go="p-about"><span>Über diese Seite</span><small>Quellen und Hinweise</small></button>
+<div id="viewStatus" aria-hidden="true"></div>
+<div id="orbitControls" class="ctxbar" hidden role="toolbar" aria-label="Sonnensystem-Ansicht">
+  <button type="button" class="tool" id="orbitData" aria-pressed="false" title="Liste der Planeten und Monde"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span>Planeten</span></button>
+  <button type="button" class="tool" id="orbitTop" aria-pressed="false" title="Von oben auf die Bahnebene schauen"><svg class="ic" aria-hidden="true"><use href="#i-top"/></svg><span>Draufsicht</span></button>
+  <button type="button" class="tool ico" id="orbitReset" aria-label="Kamera zurücksetzen" title="Kamera zurücksetzen (Pos1)"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg><span>Zurücksetzen</span></button>
+  <button type="button" class="tool ico" id="orbitMore" aria-label="Optionen" aria-expanded="false" aria-controls="orbitPop" title="Darstellungsoptionen"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span>Optionen</span></button>
+  <div class="pop" id="orbitPop" hidden>
+    <div class="sec">Ziehen bewegt die Kamera</div>
+    <div class="seg" role="group" aria-label="Ziehen"><button type="button" id="dragRot">Drehen</button><button type="button" id="dragPan">Verschieben</button></div>
+    <div class="sec">Abstände</div>
+    <div class="seg" role="group" aria-label="Abstände"><button type="button" id="scaleC">Kompakt</button><button type="button" id="scaleR">Maßstäblich</button></div>
+    <button type="button" class="swrow" id="orbitInner" role="switch" aria-checked="false"><span>Nur innere Planeten<small>Merkur bis Mars, näher herangeholt</small></span><i class="sw" aria-hidden="true"></i></button>
+    <button type="button" class="swrow" id="orbitTilt" role="switch" aria-checked="false"><span>Bahnneigung 6× überhöht<small>Macht kleine Neigungen sichtbar</small></span><i class="sw" aria-hidden="true"></i></button>
+    <p class="nt" id="orbitHint"></p>
   </div>
 </div>
+
+<div class="panel" id="p-search" hidden>
+  <div class="field"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="q" aria-label="Suchbegriff" placeholder="z. B. Beteigeuze, Orion, Saturn" autocomplete="off"></div>
+  <div class="row chips" id="qcats"></div>
+  <p class="nt" id="qcount" style="margin:2px 0 0"></p>
+  <div class="list" id="qres"></div>
+</div>
+
+<div class="panel" id="p-time" hidden>
+  <div class="nowcard">
+    <div><div class="nt">Angezeigter Zeitpunkt</div><div class="ttd" id="ttd"></div><div class="nt">Abstand zu jetzt: <b id="ttl" style="color:var(--ink)">jetzt</b></div></div>
+    <button type="button" class="btn" id="liveBtn">Jetzt</button>
+  </div>
+  <div class="sec">Zeitraffer</div>
+  <div class="row chips" id="speeds"></div>
+  <div class="sec"><label for="tt">Zeitreise – schieben, um die Zeit zu verstellen</label></div>
+  <input type="range" id="tt" min="-100" max="100" step="0.25" value="0">
+  <div class="nt scale"><span id="spL">− 1 Jahr</span><span>jetzt</span><span id="spR">+ 1 Jahr</span></div>
+  <div class="row chips" id="spans"></div>
+  <div class="sec"><label for="dt">Genaues Datum</label></div>
+  <input type="datetime-local" id="dt" min="1800-01-01T00:00" max="2050-12-31T23:59">
+  <div class="sec">Tag und Nacht auf der Erde</div>
+  <canvas id="dn" aria-label="Tag und Nacht auf der Erde" style="width:100%;aspect-ratio:2/1;border-radius:12px;display:block;background:#0b1024"></canvas>
+  <p class="nt">Helle Seite = Tag, dunkle Seite = Nacht. Die Sonne markiert, wo sie gerade senkrecht steht; der Punkt ist dein Ort. Planeten, Sterne und die Erde in der Nahansicht folgen der eingestellten Zeit. Zeitanzeige in Gerätezeit; Planetenmodell 1800–2050.</p>
+</div>
+
+<div class="panel" id="p-loc" hidden>
+  <div class="nowcard">
+    <div><div class="nt">Beobachtungsort</div><div class="ttd" id="mloc"></div></div>
+    <button type="button" class="btn" id="geoBtn"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg>Mein Standort</button>
+  </div>
+  <p class="nt" id="geoMsg" role="status" hidden></p>
+  <div class="sec"><label for="preset">Ort aus der Liste</label></div>
+  <select id="preset"></select>
+  <div class="sec">Eigene Koordinaten</div>
+  <div class="row" style="flex-wrap:nowrap;margin:0">
+    <div style="flex:1"><label class="f" for="lat" style="margin-top:0">Breite (°)</label><input type="number" id="lat" step="0.01" min="-90" max="90"></div>
+    <div style="flex:1"><label class="f" for="lon" style="margin-top:0">Länge (°)</label><input type="number" id="lon" step="0.01" min="-180" max="180"></div>
+  </div>
+  <p class="nt">Der Ort wird nur auf diesem Gerät gespeichert.</p>
+</div>
+
+<div class="panel" id="p-layers" hidden>
+  <div class="sec" style="margin-top:6px">Darstellung</div>
+  <div class="seg viewmode"><button type="button" class="on" id="atlasMode" aria-pressed="true">Atlas</button><button type="button" id="realMode" aria-pressed="false">Beobachtung</button></div>
+  <p class="nt">Atlas: auch unsichtbare Objekte. Beobachtung: vereinfachte Sichtbarkeit nach Sonnenhöhe und Lichtverschmutzung.</p>
+  <div id="pollBox" hidden><label class="f" for="pollution">Lichtverschmutzung: <b id="pollLabel">Stadt</b></label><input id="pollution" type="range" min="0" max="3" step="1" value="1"></div>
+  <div id="layers"></div>
+  <button type="button" class="swrow" id="mmTog" role="switch" aria-checked="true"><span>Minikarte<small>Blickrichtung von oben, links oben</small></span><i class="sw" aria-hidden="true"></i></button>
+  <p class="nt">»Gradnetz Himmel« zeigt Rektaszension und Deklination, »Gradnetz Horizont« Höhe und Himmelsrichtung. Schwarze Löcher und Quasare sind mit bloßem Auge unsichtbar – sie sind als Markierungen an ihrer echten Himmelsposition eingetragen.</p>
+</div>
+
 <div class="panel" id="p-hl" hidden>
-  <button class="back" data-go="p-menu">‹ Menü</button>
-  <h2>Hervorheben</h2>
-  <p class="nt" style="margin:0 0 4px">Nur die gewählten Objekte bleiben farbig und beschriftet, alles andere wird grau.</p>
-  <div class="row" id="hlChips"></div>
+  <p class="nt" style="margin:4px 0 4px">Nur die gewählten Objekte bleiben farbig und beschriftet, alles andere wird grau.</p>
+  <div class="row chips" id="hlChips"></div>
   <label class="f" for="hlCon">Oder ein Sternbild</label>
   <select id="hlCon"></select>
+  <p class="nt" id="mhl"></p>
 </div>
+
+<section class="panel" id="p-legend" hidden>
+  <h3>Objekte</h3><ul class="lg-list"><li><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="7" cy="10" r="2" fill="#c6d9ff"/><circle cx="16" cy="10" r="4" fill="#ffe4ab"/></svg>Stern (hellere Sterne größer)</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="12" cy="10" r="6" fill="#ffe9a8"/></svg>Sonne</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="7" cy="10" r="4" fill="#df9975"/><circle cx="17" cy="10" r="4" fill="#dddfe6"/></svg>Planeten und Mond</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><ellipse cx="12" cy="10" rx="10" ry="3" fill="none" stroke="#ff8a4c" transform="rotate(-16 12 10)"/><circle cx="12" cy="10" r="5" fill="#080b15" stroke="#ff8a4c" stroke-width="1.5"/></svg>Schwarzes Loch</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M4 10H20M12 2V18" stroke="#5fe0ff" stroke-width="1.5"/><circle cx="12" cy="10" r="2" fill="#fff"/></svg>Quasar</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="12" cy="10" r="7" fill="none" stroke="#ffd98a" stroke-width="1.2" stroke-dasharray="2 3"/><circle cx="12" cy="10" r="3" fill="#fff1d6"/></svg>Stern mit Planeten oder Begleitern</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="12" cy="10" r="7" fill="none" stroke="#8ceaff" stroke-width="1.5" stroke-dasharray="4 3"/></svg>Ausgewähltes Objekt</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M4 10h14m-5-5 5 5-5 5" fill="none" stroke="#d8e6ff" stroke-width="1.8"/></svg>Auswahl liegt außerhalb des Bildes</li></ul>
+  <h3>Linien und Flächen</h3><ul class="lg-list"><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 10H22" stroke="#809ee3" stroke-width="2" /></svg>Sternbildlinien</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 10H22" stroke="#899bce" stroke-width="2" stroke-dasharray="3 4"/></svg>Sternbildgrenzen</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 10H22" stroke="#64c9ff" stroke-width="2" /></svg>Himmelsgradnetz (RA/Dek.)</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 10H22" stroke="#8de4ad" stroke-width="2" /></svg>Horizontgradnetz (Höhe/Azimut)</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 10H22" stroke="#9fb6da" stroke-width="2" /><rect x="2" y="12" width="20" height="5" fill="#050914"/></svg>Horizont und dunkler Boden</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M3 16L21 4" stroke="#a9b6e0" stroke-width="9" stroke-opacity=".18"/><path d="M4 15L20 5" stroke="#cad8ff" stroke-width="2" stroke-dasharray="1 3"/></svg>Band der Milchstraße</li></ul>
+  <p class="nt">Linien und Gradnetze blendest du unter <button type="button" class="chip" data-go="p-layers">Ebenen</button> ein und aus. Schwarze Löcher und Quasare sind im Atlas markiert, nicht mit bloßem Auge sichtbar.</p>
+  <button type="button" class="chip" data-go="p-wissen" style="margin-top:8px">Mehr im Weltraumwissen</button>
+</section>
+
+<div class="panel" id="p-menu" hidden>
+  <div class="tiles">
+    <button type="button" class="tile" id="openMap" style="--c:#8ceaff"><svg class="ic" aria-hidden="true"><use href="#i-quasar"/></svg><b>Astrokarte</b><small>Die Erde im Netz der Quasare</small></button>
+    <button type="button" class="tile" id="openGal" style="--c:#c7b8ff"><svg class="ic" aria-hidden="true"><use href="#i-galaxy"/></svg><b>Milchstraße</b><small>Wo wir in unserer Galaxie stehen</small></button>
+    <button type="button" class="tile" data-go="p-tonight" style="--c:#ffd98a"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg><b>Heute Nacht</b><small>Was wann am höchsten steht</small></button>
+    <button type="button" class="tile" id="openSize" style="--c:#9be6b4"><svg class="ic" aria-hidden="true"><use href="#i-size"/></svg><b>Größenvergleich</b><small>Größenleiter oder zwei Körper</small></button>
+    <button type="button" class="tile" id="openLab" style="--c:#ffb48a"><svg class="ic" aria-hidden="true"><use href="#i-lab"/></svg><b>Physik-Labor</b><small>6 Simulationen von Pulsaren bis Relativität</small></button>
+    <button type="button" class="tile" data-go="p-wissen" style="--c:#9fc0ff"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><b>Weltraumwissen</b><small>Sterne, Schwarze Löcher, Quasare und mehr</small></button>
+  </div>
+  <div class="sec">Hilfe</div>
+  <div class="rows">
+    <button type="button" id="startTour"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span>Anleitung<small>Kurze Tour durch die Bedienung</small></span><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
+    <button type="button" data-go="p-legend"><svg class="ic" aria-hidden="true"><use href="#i-legend"/></svg><span>Legende<small>Was Symbole und Linien bedeuten</small></span><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
+    <button type="button" data-go="p-about"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>Über diese Seite<small>Quellen, Hinweise und Tastenkürzel</small></span><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
+  </div>
+</div>
+
+<div class="panel" id="p-tonight" hidden>
+  <p class="nt" id="tnI" style="margin:4px 0 0"></p>
+  <div class="list" id="tnL"></div>
+</div>
+
+<section class="panel" id="p-wissen" hidden>
+  <p class="nt" style="margin:4px 0 0">Was die Karte zeigt, wie die Objekte entstehen und woran man sie erkennt. Tippe auf ein Thema.</p>
+<details class="know"><summary>Sterne</summary><p>Sterne sind heiße Gaskugeln aus Plasma. In der Hauptphase liefert Kernfusion im Inneren ihre Energie: Wasserstoff wird zu Helium. Die Sonne ist ein solcher Stern. Massereiche Sterne verbrauchen ihren Brennstoff schneller und leben meist kürzer.</p><p><b>Tipp: Suche nach „Sonne“ oder „Sirius“.</b></p><p><a href="https://science.nasa.gov/universe/stars/" target="_blank" rel="noopener noreferrer">NASA: Sterne</a></p></details>
+<details class="know"><summary>Schwarze Löcher</summary><p>Der Ereignishorizont ist die Grenze, hinter der auch Licht nicht mehr nach außen gelangen kann. Leuchten kann dagegen heißes Material außerhalb dieser Grenze, etwa in einer Akkretionsscheibe. Schwarze Löcher saugen nicht automatisch ihre Umgebung ein: Weiter entfernte Objekte können sie stabil umkreisen.</p><p><b>Tipp: Suche im Atlas nach „Sagittarius A*“ im Zentrum unserer Milchstraße.</b></p><p><a href="https://science.nasa.gov/universe/black-holes/anatomy/" target="_blank" rel="noopener noreferrer">NASA: Aufbau eines Schwarzen Lochs</a></p></details>
+<details class="know"><summary>Quasare</summary><p>Ein Quasar ist ein besonders heller aktiver Galaxienkern. Seine Strahlung entsteht in der Umgebung eines supermassereichen Schwarzen Lochs, wenn Gas darauf zuströmt. Der Name täuscht: Ein Quasar kann am Himmel wie ein Punkt aussehen, ist aber kein Stern.</p><p><b>Tipp: Schau in die Astrokarte und vergleiche die Entfernungen der Quasare.</b></p><p><a href="https://science.nasa.gov/universe/glossary/#quasar" target="_blank" rel="noopener noreferrer">NASA: Quasar</a></p></details>
+<details class="know"><summary>Neutronensterne und Pulsare</summary><p>Nach dem Kollaps eines massereichen Sterns kann ein extrem dichter Neutronenstern zurückbleiben. Als Pulsar beobachten wir ihn, wenn sein rotierender Strahl regelmäßig unsere Sichtlinie überstreicht. Das funktioniert ähnlich wie bei einem Leuchtturm.</p><p><b>Tipp: Stelle im Physik-Labor bei „Pulsare“ den Beobachtungswinkel um.</b></p><p><a href="https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-pulsars/" target="_blank" rel="noopener noreferrer">NASA: Pulsare</a></p></details>
+<details class="know"><summary>Supernovae und Nebel</summary><p>Eine Supernova ist eine Sternexplosion. Sie kann zum Beispiel auftreten, wenn der Kern eines massereichen Sterns kollabiert. Ein Nebel ist eine Wolke aus Gas und oft Staub; manche sind Überreste solcher Explosionen, in anderen entstehen neue Sterne.</p><p><b>Beispiel: Der Krebsnebel ist ein Supernovaüberrest.</b></p><p><a href="https://science.nasa.gov/mission/hubble/science/universe-uncovered/hubble-nebulae/" target="_blank" rel="noopener noreferrer">NASA: Kosmische Nebel</a></p></details>
+<details class="know"><summary>Planeten und Exoplaneten</summary><p>Ein Exoplanet ist ein Planet außerhalb unseres Sonnensystems. Zieht er aus unserer Sicht vor seinem Stern vorbei, kann dessen Licht kurz schwächer werden. Dieser sogenannte Transit ist eine Methode, solche Planeten nachzuweisen.</p><p><b>Tipp: Tippe im Sonnensystem einen Planeten an und vergleiche seine Umlaufzeit mit der der Erde.</b></p><p><a href="https://science.nasa.gov/exoplanets/whats-a-transit/" target="_blank" rel="noopener noreferrer">NASA: Transitmethode</a></p></details>
+<details class="know"><summary>Galaxien und Lichtjahre</summary><p>Eine Galaxie ist ein durch Gravitation gebundenes System aus Sternen, Gas, Staub und in der Regel Dunkler Materie. Ein Lichtjahr ist eine Entfernung, keine Zeit: Licht legt in einem Jahr rund 9,46 Billionen Kilometer zurück. Weit entfernte Objekte sehen wir so, wie sie waren, als ihr Licht aufbrach.</p><p><b>Tipp: Öffne unter »Entdecken« die Milchstraße.</b></p><p><a href="https://science.nasa.gov/universe/galaxies/" target="_blank" rel="noopener noreferrer">NASA: Galaxien</a></p></details>
+</section>
+
 <div class="panel" id="p-about" hidden>
-  <button class="back" data-go="p-menu">‹ Menü</button>
-  <h2>Über diese Seite</h2>
-  <p class="nt" style="margin:0 0 8px">Katalogdaten aus der Originalversion (November 2026); nicht erneut vollständig verifiziert. Alle Werte sind gerundet. Unsichere oder modellabhängige Angaben sind Näherungen.</p>
+  <button type="button" class="btn wide" data-tour style="margin-top:6px"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Anleitung starten</button>
+  <div class="sec">Tastenkürzel</div>
+  <dl class="keys">
+    <dt><kbd>/</kbd></dt><dd>Suche öffnen</dd>
+    <dt><kbd>+</kbd><kbd>−</kbd></dt><dd>Hinein- und herauszoomen</dd>
+    <dt><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></dt><dd>Blick drehen (mit Umschalt feiner)</dd>
+    <dt><kbd>H</kbd></dt><dd>Zum Sternenhimmel</dd>
+    <dt><kbd>Pos1</kbd></dt><dd>Ansicht bzw. Kamera zurücksetzen</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Fenster schließen, zurück</dd>
+  </dl>
+  <div class="sec">Quellen und Hinweise</div>
+  <p class="nt" style="margin:0 0 10px">Katalogdaten aus der Originalversion (November 2026); nicht erneut vollständig verifiziert. Alle Werte sind gerundet. Unsichere oder modellabhängige Angaben sind Näherungen.</p>
   <div class="about">
     <p><b>Zahlen</b> – geprüft anhand von Wikipedia-Artikeln (mit Verweisen auf die Fachliteratur) sowie Mitteilungen von ESA, Keck-Observatorium und Universität Leiden zum Euclid-Quasarrekord (Juli 2026). Quasar-Entfernungen werden aus der Rotverschiebung berechnet (flaches ΛCDM-Modell, H₀ = 67,7).</p>
     <p><b>Planetenoberflächen</b> – Texturen von <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a>, basierend auf NASA-Daten, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; für die Seite verkleinert.</p>
@@ -202,88 +454,29 @@ input[type=range]{width:100%;height:44px;accent-color:#5fe0ff;background:transpa
     <p><b>Vereinfachungen</b> – Bahnen von Exoplaneten und Begleitern sind in ihrer Lage geschätzt; die Milchstraßen-Ansicht ist schematisch. Schwarze Löcher und Quasare sind mit bloßem Auge unsichtbar und als Markierungen eingetragen. Der Sternhimmel wird für den gewählten Ort und die gewählte Zeit berechnet. Planeten und Mond: geozentrische Näherungen, ohne Parallaxe, atmosphärische Refraktion oder Lichtlaufzeitkorrektur. Die Beobachtungsansicht ist kein Wetter- oder Sichtbarkeitsversprechen. Die WebGL-Ansicht schwarzer Löcher benötigt externe Bibliotheken; offline steht eine schematische Animation bereit.</p>
   </div>
 </div>
-<div class="panel" id="p-layers" hidden>
-  <button class="back" data-go="p-menu">‹ Menü</button>
-  <h2>Ansicht & Ebenen</h2>
-  <div class="viewmode"><button class="chip on" id="atlasMode" aria-pressed="true">Atlas</button><button class="chip" id="realMode" aria-pressed="false">Beobachtung</button></div>
-  <p class="nt">Atlas: auch unsichtbare Objekte. Beobachtung: vereinfachte Sichtbarkeit nach Sonnenhöhe und Lichtverschmutzung.</p>
-  <label class="f" for="pollution">Lichtverschmutzung <b id="pollLabel">Stadt</b></label><input id="pollution" type="range" min="0" max="3" step="1" value="1">
-  <p class="nt" style="margin:0 0 4px">»Gradnetz Himmel« zeigt Rektaszension und Deklination, »Gradnetz Horizont« Höhe und Himmelsrichtung.</p>
-  <div class="row" id="layers"></div>
-  <p class="nt" style="margin:8px 0 0">Schwarze Löcher und Quasare sind mit bloßem Auge unsichtbar – sie sind als Markierungen an ihrer echten Himmelsposition eingetragen.</p>
-</div>
-<div class="panel" id="p-time" hidden>
-  <button class="back" data-go="p-menu">‹ Menü</button>
-  <h2>Zeitreise</h2>
-  <label class="f" for="tt">Schieben, um die Zeit zu verstellen: <b id="ttl" style="color:var(--ink)">jetzt</b></label>
-  <input type="range" id="tt" min="-100" max="100" step="0.25" value="0">
-  <div class="nt" style="display:flex;justify-content:space-between"><span id="spL">− 1 Jahr</span><span>jetzt</span><span id="spR">+ 1 Jahr</span></div>
-  <div class="row" id="spans"></div>
-  <div id="ttd" style="font-family:Sora,sans-serif;font-size:17px;margin:6px 0 8px"></div>
-  <canvas id="dn" aria-label="Tag und Nacht auf der Erde" style="width:100%;aspect-ratio:2/1;border-radius:10px;display:block;background:#0b1024"></canvas>
-  <p class="nt" style="margin:6px 0 0">Helle Seite = Tag, dunkle Seite = Nacht. Die Sonne markiert, wo sie gerade senkrecht steht; der Punkt ist dein Ort. Planeten, Sterne und die Erde in der Nahansicht folgen der eingestellten Zeit. Zeitanzeige in Gerätezeit; Planetenmodell 1800–2050.</p>
-  <label class="f" style="margin-top:12px">Zeitraffer</label>
-  <div class="row" id="speeds"></div>
-  <label class="f" for="dt">Genaues Datum</label>
-  <input type="datetime-local" id="dt" min="1800-01-01T00:00" max="2050-12-31T23:59" style="width:100%;min-height:44px;font-size:16px;background:#0b1024;border:1px solid var(--line);border-radius:12px;padding:0 12px">
-</div>
-<div class="panel" id="p-tonight" hidden>
-  <button class="back" data-go="p-menu">‹ Menü</button>
-  <h2>Heute Nacht sehenswert</h2>
-  <p class="nt" id="tnI" style="margin:0"></p>
-  <div class="list" id="tnL"></div>
-</div>
-<div class="panel" id="p-loc" hidden>
-  <button class="back" data-go="p-menu">‹ Menü</button>
-  <h2>Beobachtungsort</h2>
-  <select id="preset"></select>
-  <div class="row" style="flex-wrap:nowrap">
-    <div style="flex:1"><label class="f" for="lat">Breite (°)</label><input type="number" id="lat" step="0.01" min="-90" max="90"></div>
-    <div style="flex:1"><label class="f" for="lon">Länge (°)</label><input type="number" id="lon" step="0.01" min="-180" max="180"></div>
-  </div>
-</div>
 
 <canvas id="mm" aria-label="Minikarte: Blickrichtung von oben, antippen zum Drehen"></canvas>
-<button class="float" id="home" aria-label="Zur Sonne zurück" title="Zur Sonne"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="#ffd98a"/><g stroke="#ffd98a" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v2.5M12 19v2.5M2.5 12h2.5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></g></svg><span>Sonnensystem</span></button>
-<button class="float" id="sysBack" hidden>‹ System</button>
-<button class="float" id="hlChip" hidden aria-label="Hervorheben beenden"></button>
-<section class="panel" id="p-wissen" aria-labelledby="wissenTitle" hidden>
-  <button type="button" class="back" data-go="p-menu">‹ Menü</button>
-  <h2 id="wissenTitle" tabindex="-1">Weltraumwissen</h2>
-  <p class="nt">Was die Karte zeigt, wie die Objekte entstehen und woran man sie erkennt. Tippe auf ein Thema.</p>
-<details class="know"><summary>Sterne</summary><p>Sterne sind heiße Gaskugeln aus Plasma. In der Hauptphase liefert Kernfusion im Inneren ihre Energie: Wasserstoff wird zu Helium. Die Sonne ist ein solcher Stern. Massereiche Sterne verbrauchen ihren Brennstoff schneller und leben meist kürzer.</p><p><b>Tipp: Suche nach „Sonne“ oder „Sirius“.</b></p><p><a href="https://science.nasa.gov/universe/stars/" target="_blank" rel="noopener noreferrer">NASA: Sterne</a></p></details>
-<details class="know"><summary>Schwarze Löcher</summary><p>Der Ereignishorizont ist die Grenze, hinter der auch Licht nicht mehr nach außen gelangen kann. Leuchten kann dagegen heißes Material außerhalb dieser Grenze, etwa in einer Akkretionsscheibe. Schwarze Löcher saugen nicht automatisch ihre Umgebung ein: Weiter entfernte Objekte können sie stabil umkreisen.</p><p><b>Tipp: Suche im Atlas nach „Sagittarius A*“ im Zentrum unserer Milchstraße.</b></p><p><a href="https://science.nasa.gov/universe/black-holes/anatomy/" target="_blank" rel="noopener noreferrer">NASA: Aufbau eines Schwarzen Lochs</a></p></details>
-<details class="know"><summary>Quasare</summary><p>Ein Quasar ist ein besonders heller aktiver Galaxienkern. Seine Strahlung entsteht in der Umgebung eines supermassereichen Schwarzen Lochs, wenn Gas darauf zuströmt. Der Name täuscht: Ein Quasar kann am Himmel wie ein Punkt aussehen, ist aber kein Stern.</p><p><b>Tipp: Schau in die Astrokarte und vergleiche die Entfernungen der Quasare.</b></p><p><a href="https://science.nasa.gov/universe/glossary/#quasar" target="_blank" rel="noopener noreferrer">NASA: Quasar</a></p></details>
-<details class="know"><summary>Neutronensterne und Pulsare</summary><p>Nach dem Kollaps eines massereichen Sterns kann ein extrem dichter Neutronenstern zurückbleiben. Als Pulsar beobachten wir ihn, wenn sein rotierender Strahl regelmäßig unsere Sichtlinie überstreicht. Das funktioniert ähnlich wie bei einem Leuchtturm.</p><p><b>Tipp: Stelle im Physik-Labor bei „Pulsare“ den Beobachtungswinkel um.</b></p><p><a href="https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-pulsars/" target="_blank" rel="noopener noreferrer">NASA: Pulsare</a></p></details>
-<details class="know"><summary>Supernovae und Nebel</summary><p>Eine Supernova ist eine Sternexplosion. Sie kann zum Beispiel auftreten, wenn der Kern eines massereichen Sterns kollabiert. Ein Nebel ist eine Wolke aus Gas und oft Staub; manche sind Überreste solcher Explosionen, in anderen entstehen neue Sterne.</p><p><b>Beispiel: Der Krebsnebel ist ein Supernovaüberrest.</b></p><p><a href="https://science.nasa.gov/mission/hubble/science/universe-uncovered/hubble-nebulae/" target="_blank" rel="noopener noreferrer">NASA: Kosmische Nebel</a></p></details>
-<details class="know"><summary>Planeten und Exoplaneten</summary><p>Ein Exoplanet ist ein Planet außerhalb unseres Sonnensystems. Zieht er aus unserer Sicht vor seinem Stern vorbei, kann dessen Licht kurz schwächer werden. Dieser sogenannte Transit ist eine Methode, solche Planeten nachzuweisen.</p><p><b>Tipp: Tippe im Sonnensystem einen Planeten an und vergleiche seine Umlaufzeit mit der der Erde.</b></p><p><a href="https://science.nasa.gov/exoplanets/whats-a-transit/" target="_blank" rel="noopener noreferrer">NASA: Transitmethode</a></p></details>
-<details class="know"><summary>Galaxien und Lichtjahre</summary><p>Eine Galaxie ist ein durch Gravitation gebundenes System aus Sternen, Gas, Staub und in der Regel Dunkler Materie. Ein Lichtjahr ist eine Entfernung, keine Zeit: Licht legt in einem Jahr rund 9,46 Billionen Kilometer zurück. Weit entfernte Objekte sehen wir so, wie sie waren, als ihr Licht aufbrach.</p><p><b>Tipp: Öffne im Menü „Milchstraße von außen“.</b></p><p><a href="https://science.nasa.gov/universe/galaxies/" target="_blank" rel="noopener noreferrer">NASA: Galaxien</a></p></details>
-</section>
-<section class="panel" id="p-legend" aria-labelledby="legendTitle" hidden>
-  <button type="button" class="back lg-close" id="legendClose">Schließen</button>
-  <h2 id="legendTitle" tabindex="-1">Legende der Sternkarte</h2>
-  <h3>Objekte</h3><ul class="lg-list"><li><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="7" cy="10" r="2" fill="#c6d9ff"/><circle cx="16" cy="10" r="4" fill="#ffe4ab"/></svg>Stern (hellere Sterne größer)</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="12" cy="10" r="6" fill="#ffe9a8"/></svg>Sonne</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="7" cy="10" r="4" fill="#df9975"/><circle cx="17" cy="10" r="4" fill="#dddfe6"/></svg>Planeten und Mond</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><ellipse cx="12" cy="10" rx="10" ry="3" fill="none" stroke="#ff8a4c" transform="rotate(-16 12 10)"/><circle cx="12" cy="10" r="5" fill="#080b15" stroke="#ff8a4c" stroke-width="1.5"/></svg>Schwarzes Loch</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M4 10H20M12 2V18" stroke="#5fe0ff" stroke-width="1.5"/><circle cx="12" cy="10" r="2" fill="#fff"/></svg>Quasar</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><circle cx="12" cy="10" r="7" fill="none" stroke="#8ceaff" stroke-width="1.5" stroke-dasharray="4 3"/></svg>Ausgewähltes Objekt</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M4 10h14m-5-5 5 5-5 5" fill="none" stroke="#d8e6ff" stroke-width="1.8"/></svg>Auswahl liegt außerhalb des Bildes</li></ul>
-  <h3>Linien und Flächen</h3><ul class="lg-list"><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 10H22" stroke="#809ee3" stroke-width="2" /></svg>Sternbildlinien</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 10H22" stroke="#899bce" stroke-width="2" stroke-dasharray="3 4"/></svg>Sternbildgrenzen</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 10H22" stroke="#64c9ff" stroke-width="2" /></svg>Himmelsgradnetz (RA/Dek.)</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 10H22" stroke="#8de4ad" stroke-width="2" /></svg>Horizontgradnetz (Höhe/Azimut)</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 10H22" stroke="#9fb6da" stroke-width="2" /><rect x="2" y="12" width="20" height="5" fill="#050914"/></svg>Horizont und dunkler Boden</li><li><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M3 16L21 4" stroke="#a9b6e0" stroke-width="9" stroke-opacity=".18"/><path d="M4 15L20 5" stroke="#cad8ff" stroke-width="2" stroke-dasharray="1 3"/></svg>Band der Milchstraße</li></ul>
-  <p class="nt">Linien und Gradnetze kannst du unter <button type="button" class="chip" data-go="p-layers">Ebenen</button> ein- und ausblenden. Schwarze Löcher und Quasare sind im Atlas markiert, nicht mit bloßem Auge sichtbar.</p>
-  <button type="button" class="chip" data-go="p-wissen">Mehr im Weltraumwissen</button>
-</section>
-<nav class="bar">
-  <button class="btn" id="skyBack">Himmel</button>
-  <button class="btn" data-p="p-search">Suche</button>
-  <button class="btn" data-p="p-menu">Menü</button>
-  <button class="btn qs" id="openMap" aria-label="Astrokarte der Quasare">Astrokarte</button>
-  <button type="button" class="btn" id="legendToggle" data-p="p-legend" aria-controls="p-legend" aria-expanded="false">Legende</button>
-  <div class="camzoom" role="group" aria-label="Kamera-Zoom">
-    <button type="button" class="btn" id="camMinus" aria-label="Herauszoomen" aria-keyshortcuts="-" title="Herauszoomen (−)">−</button>
-    <button type="button" class="btn" id="camPlus" aria-label="Hineinzoomen" aria-keyshortcuts="+" title="Hineinzoomen (+)">+</button>
-  </div>
-</nav>
+<button type="button" class="float" id="sysBack" hidden><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Zurück zum System</button>
+<button type="button" class="float" id="hlChip" hidden aria-label="Hervorheben beenden"></button>
 
-<section id="lab" hidden aria-labelledby="labTitle"><div class="labWrap"><header class="labHead"><div><div class="labEyebrow">Interaktives Physik-Labor</div><h2 id="labTitle">Pulsare</h2><div class="nt" id="labSub"></div></div><button class="btn" id="labClose">Zurück</button></header><nav id="labTabs" aria-label="Simulationsmodi"></nav><div class="labGrid"><div class="labScene"><canvas id="labCanvas" tabindex="0" aria-label="Interaktive physikalische Simulation"></canvas></div><div class="labAside"><div class="labCard"><h3>Experiment</h3><div id="labControls"></div><div class="labActions"><button class="chip" id="labPause">Pause</button><button class="chip" id="labReset">Zurücksetzen</button></div></div><div class="labCard"><h3>Messwerte</h3><div class="labRead" id="labRead"></div><p id="labExplain"></p></div></div></div><p class="labNote" id="labNote"></p></div></section>
+<nav class="bar" aria-label="Hauptnavigation">
+  <button type="button" class="tab" id="skyBack" title="Sternenhimmel über deinem Ort (Taste H)"><svg class="ic" aria-hidden="true"><use href="#i-sky"/></svg><span>Himmel</span></button>
+  <button type="button" class="tab" id="home" title="Sonnensystem mit den echten Planetenpositionen"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg><span class="full">Sonnensystem</span><span class="short">System</span></button>
+  <span class="div" aria-hidden="true"></span>
+  <button type="button" class="tab" id="tabTime" data-p="p-time" aria-haspopup="dialog" aria-expanded="false" title="Zeitreise, Zeitraffer und Beobachtungsort"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Zeit</span></button>
+  <button type="button" class="tab" id="tabView" data-p="p-layers" aria-haspopup="dialog" aria-expanded="false" title="Darstellung, Ebenen, Hervorheben und Legende"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span>Ansicht</span></button>
+  <button type="button" class="tab" id="tabExplore" data-p="p-menu" aria-haspopup="dialog" aria-expanded="false" title="Astrokarte, Milchstraße, Größenvergleich, Physik-Labor und mehr"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg><span>Entdecken</span></button>
+</nav>
+<div class="zoomctl" id="zoomCtl" role="group" aria-label="Zoom">
+  <button type="button" id="camMinus" aria-label="Herauszoomen" aria-keyshortcuts="-" title="Herauszoomen (−)"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button>
+  <button type="button" id="camPlus" aria-label="Hineinzoomen" aria-keyshortcuts="+" title="Hineinzoomen (+)"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button>
+</div>
+
+<section id="lab" hidden aria-labelledby="labTitle"><div class="labWrap"><header class="labHead"><button type="button" class="btn backbtn" id="labClose" aria-label="Physik-Labor schließen"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Zurück</button><div><div class="labEyebrow">Interaktives Physik-Labor</div><h2 id="labTitle">Pulsare</h2><div class="nt" id="labSub"></div></div></header><nav id="labTabs" aria-label="Simulationsmodi"></nav><div class="labGrid"><div class="labScene"><canvas id="labCanvas" tabindex="0" aria-label="Interaktive physikalische Simulation"></canvas></div><div class="labAside"><div class="labCard"><h3>Experiment</h3><div id="labControls"></div><div class="labActions"><button class="chip" id="labPause">Pause</button><button class="chip" id="labReset">Zurücksetzen</button></div></div><div class="labCard"><h3>Messwerte</h3><div class="labRead" id="labRead"></div><p id="labExplain"></p></div></div></div><p class="labNote" id="labNote"></p></div></section>
 <section id="conv" hidden>
   <div class="mhead">
+    <button type="button" class="btn backbtn" id="closeCon" aria-label="Zurück"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Zurück</button>
     <div><h2 id="cvT">Sternbild</h2><p id="cvP"></p></div>
-    <button class="btn" id="closeCon">Zurück zum Himmel</button>
   </div>
   <div class="mgrid">
     <div>
@@ -298,8 +491,8 @@ input[type=range]{width:100%;height:44px;accent-color:#5fe0ff;background:transpa
 
 <section id="galaxy" hidden>
   <div class="mhead">
+    <button type="button" class="btn backbtn" id="closeGal" aria-label="Zurück"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Zurück</button>
     <div><h2>Die Milchstraße von außen</h2><p>Schematische Draufsicht auf unsere Galaxie mit Balken und Spiralarmen. Die Sonne liegt rund 27.000 Lichtjahre vom Zentrum entfernt im Orion-Arm. Sterne und Schwarze Löcher aus der Karte stehen an ihren geschätzten, auf die galaktische Ebene projizierten Positionen. Ziehen verschiebt, zwei Finger oder Mausrad zoomen, Antippen springt zum Objekt.</p></div>
-    <button class="btn" id="closeGal">Zurück zum Himmel</button>
   </div>
   <div class="gfig"><canvas id="galc" aria-label="Milchstraße von oben"></canvas></div>
   <div class="row" style="max-width:1240px;margin:10px auto 0"><button class="chip" id="galAll">Ganze Galaxie</button><button class="chip" id="galSun">Sonnenumgebung</button></div>
@@ -307,8 +500,8 @@ input[type=range]{width:100%;height:44px;accent-color:#5fe0ff;background:transpa
 
 <section id="size" hidden>
   <div class="mhead">
+    <button type="button" class="btn backbtn" id="closeSize" aria-label="Zurück"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Zurück</button>
     <div><h2>Größenvergleich</h2><p>Alle Körper im selben Maßstab, nebeneinander auf einer Linie. Wischen, Schieber oder Pfeile führen zum nächstgrößeren.</p></div>
-    <button class="btn" id="closeSize">Zurück zum Himmel</button>
   </div>
   <div class="row" id="szTabs" style="max-width:1240px;margin:12px auto 0"><button class="chip on" data-m="lad">Größenleiter</button><button class="chip" data-m="cmp">Zwei vergleichen</button></div>
   <div id="ladBox"><div class="szfig"><canvas id="szc" aria-label="Größenvergleich"></canvas></div>
@@ -326,11 +519,11 @@ input[type=range]{width:100%;height:44px;accent-color:#5fe0ff;background:transpa
 
 <section id="map" hidden>
   <div class="mhead">
+    <button type="button" class="btn backbtn" id="closeMap" aria-label="Zurück"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Zurück</button>
     <div>
       <h2>Die Erde im Netz der Quasare</h2>
       <p>Erde im Zentrum, jedes Objekt in seiner echten Himmelsrichtung, räumlich. Abstand = heutige Entfernung, logarithmisch. Ein Finger oder zwei Finger (drehend) drehen die Karte, zwei Finger hoch und runter neigen sie, auseinander zoomen. Am Computer: Mausrad zoomt, Umschalt- oder Rechtsklick-Ziehen neigt. Antippen springt zum Objekt, ganz hineinzoomen führt zurück ins Sonnensystem. Gefüllte Punkte stehen jetzt über deinem Horizont.</p>
     </div>
-    <button class="btn" id="closeMap">Zurück</button>
   </div>
   <div class="mgrid">
     <div>
@@ -1133,9 +1326,9 @@ dl=[["Lichtlaufdistanz",fly(o.lt)],["Heutige Entfernung",fly(o.dist)],["Licht au
 txt=o.note+` Das Licht, das heute ankommt, startete, als das Universum ${nf((13.8e9-o.lt)/1e9,2)} Mrd. Jahre alt war.`;
 cmp=o.mass?bars([["Sonnensystem",60*AU_KM],[o.name,d,c]]):""}
 else{kind="Stern";sub="Unser Heimatstern";dl=[["Entfernung","8,3 Lichtminuten"],["In km","149,6 Mio. km"],["Radius","696.000 km"],["Spektraltyp","G2V"],["Helligkeit","−26,7 mag"]];txt="Unser nächster Stern. Andere Sterne sind tagsüber in der Regel nicht mit bloßem Auge sichtbar; die Atlasansicht zeigt sie dennoch."}
-info.innerHTML=`<button class="x" id="ix" aria-label="Schließen">×</button><div class="head" id="ih"><i class="tog"></i><div class="kind" style="color:${c}">${esc(kind)}</div><h2>${esc(o.name)}</h2><div class="sub">${esc(sub+(dl[0]?" · "+dl[0][1]:""))}</div>${o.t=="bh"||(o.t=="qso"&&o.mass)?'<button class="b3btn" id="b3b">◉ 3D-Ansicht</button>':""}</div><div class="sd" id="sd"></div><dl>${dl.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}<dt>Jetzt am Himmel</dt><dd id="now"></dd></dl><p>${esc(txt)}</p>${cmp}${o.t==="skybody"?'<button class="chip" id="bodyOrbit" style="margin-top:14px">Im Sonnensystem ansehen</button>':sysHtml(o)}`;
-if(o.t==="skybody"){const vals=info.querySelectorAll("dl dd");vals[0].id="skyDist";vals[1].id="skyPhase";document.getElementById("bodyOrbit").onclick=()=>{select(SUN);selBody(o.i)}}delete info.dataset.h2;delete info.dataset.kd;info.dataset.sub=sub+(dl[0]?" · "+dl[0][1]:"");info.hidden=false;info.classList.add("min");info.scrollTop=0;document.getElementById("ix").onclick=deselect;{const b=document.getElementById("b3b");if(b){b.onclick=e=>{e.stopPropagation();bh3Open(o)};bh3Load()}}nowLine()}
-{let y0=null;info.addEventListener("pointerdown",e=>{if(e.target.closest("#ih")&&!e.target.closest(".b3btn"))y0=e.clientY});info.addEventListener("pointerup",e=>{if(y0===null||!e.target.closest("#ih")){y0=null;return}const dy=e.clientY-y0;y0=null;if(dy<-25)info.classList.remove("min");else if(dy>25){if(info.classList.contains("min"))deselect();else info.classList.add("min")}else info.classList.toggle("min")})}
+info.innerHTML=`<button type="button" class="x" id="ix" aria-label="Schließen" title="Schließen (Esc)">×</button><div class="head" id="ih"><i class="tog"></i><div class="kind" style="color:${c}">${esc(kind)}</div><h2>${esc(o.name)}</h2><div class="sub">${esc(sub+(dl[0]?" · "+dl[0][1]:""))}</div>${o.t=="bh"||(o.t=="qso"&&o.mass)?'<button class="b3btn" id="b3b">◉ 3D-Ansicht</button>':""}</div><div class="sd" id="sd"></div><dl>${dl.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}<dt>Jetzt am Himmel</dt><dd id="now"></dd></dl><p>${esc(txt)}</p>${cmp}${o.t==="skybody"?'<button class="chip" id="bodyOrbit" style="margin-top:14px">Im Sonnensystem ansehen</button>':sysHtml(o)}`;
+if(o.t==="skybody"){const vals=info.querySelectorAll("dl dd");vals[0].id="skyDist";vals[1].id="skyPhase";document.getElementById("bodyOrbit").onclick=()=>{select(SUN);selBody(o.i)}}delete info.dataset.h2;delete info.dataset.kd;info.dataset.sub=sub+(dl[0]?" · "+dl[0][1]:"");info.hidden=false;info.classList.add("min");info.scrollTop=0;document.getElementById("ix").onclick=infoClose;{const b=document.getElementById("b3b");if(b){b.onclick=e=>{e.stopPropagation();bh3Open(o)};bh3Load()}}nowLine()}
+{let y0=null;info.addEventListener("pointerdown",e=>{if(e.target.closest("#ih")&&!e.target.closest(".b3btn"))y0=e.clientY});info.addEventListener("pointerup",e=>{if(y0===null||!e.target.closest("#ih")){y0=null;return}const dy=e.clientY-y0;y0=null;if(dy<-25)info.classList.remove("min");else if(dy>25){if(info.classList.contains("min"))infoClose();else info.classList.add("min")}else info.classList.toggle("min")})}
 function nowLine(){const n=document.getElementById("now");if(!n||!st.sel)return;if(st.sel.t==="skybody"){const o=st.sel,d=document.getElementById("skyDist"),p=document.getElementById("skyPhase");if(d)d.textContent=fkm(o.au*AU_KM);if(p)p.textContent=nf(o.phase*100)+" %";const sb=info.querySelector(".sub");if(sb)sb.textContent="Geozentrische Näherung · "+fkm(o.au*AU_KM)}const[a,z]=altaz(st.sel.v);n.textContent=`${a>=0?"über":"unter"} dem Horizont · Höhe ${nf(a,1)}°, Azimut ${nf(z)}°`}
 function select(o){vel=[0,0];st.goto=null;KT=.55;ROT=-.12;ORBY=.38;orbitTarget=null;orbitInner=false;sysZ=sysZt=1;sysOff=[0,0];sysOffT=[0,0];focus=null;sysSel=null;sysBack.hidden=true;st.sel=o;st.track=true;st.tfov=o.t=="skybody"?24:o.t=="star"&&o.rad>100?3:2.2;showInfo(o);closePanels()}
 function deselect(){st.track=false;st.goto=null;vel=[0,0];st.sel=null;focus=null;sysSel=null;sysBack.hidden=true;sysZ=sysZt=1;sysOff=[0,0];sysOffT=[0,0];st.tfov=Math.max(60,st.tfov);info.hidden=true}
@@ -1582,16 +1775,26 @@ st.az=(Math.atan2(x,-y)/D+360)%360;st.alt=Math.max(-10,Math.min(89.5,90-Math.hyp
 /* ---------- Panels & Menü ---------- */
 const $=id=>document.getElementById(id);
 const panels=[...document.querySelectorAll(".panel")];
-function closePanels(){panels.forEach(p=>p.hidden=true);$("legendToggle").setAttribute("aria-expanded","false");document.querySelectorAll(".bar [data-p]").forEach(b=>b.classList.remove("on"))}
-function openPanel(id){closePanels();$(id).hidden=false;if(id==="p-search"){renderQ();if(!matchMedia("(pointer: coarse)").matches)q.focus()}document.querySelector('.bar [data-p="'+(["p-search","p-legend"].includes(id)?id:"p-menu")+'"]').classList.add("on");
-if(id==="p-legend"){$("legendToggle").setAttribute("aria-expanded","true");$("legendTitle").focus({preventScroll:true})}
-if(id==="p-wissen")$("wissenTitle").focus({preventScroll:true});
-if(id=="p-time"){syncDt();setTT(st.simT-Date.now())}if(id=="p-tonight")renderTonight();if(id=="p-menu")$("mloc").textContent=locName}
-document.querySelectorAll(".bar [data-p]").forEach(b=>b.onclick=()=>{const on=b.classList.contains("on");closePanels();if(!on)openPanel(b.dataset.p)});
-document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)openPanel(g.dataset.go)});
-function closeLegend(){closePanels();$("legendToggle").focus({preventScroll:true})}
-$("legendClose").onclick=closeLegend;
-addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("p-legend").hidden){e.preventDefault();e.stopImmediatePropagation();closeLegend()}},true);
+/* Fenster: Titelzeile, Reiter und Schließen-Knopf werden einheitlich erzeugt.
+   [Titel, Reitergruppe, übergeordnetes Fenster (Gruppe), Zurück-Pfeil] */
+const PT={"p-search":["Suche"],"p-time":["Zeit & Ort",1],"p-loc":["Zeit & Ort",1,"p-time"],"p-layers":["Ansicht",2],"p-hl":["Ansicht",2,"p-layers"],"p-legend":["Ansicht",2,"p-layers"],"p-menu":["Entdecken"],"p-tonight":["Heute Nacht sehenswert",0,"p-menu",1],"p-wissen":["Weltraumwissen",0,"p-menu",1],"p-about":["Über diese Seite",0,"p-menu",1]};
+const PTABS={1:[["p-time","Zeit"],["p-loc","Ort"]],2:[["p-layers","Ebenen"],["p-hl","Hervorheben"],["p-legend","Legende"]]};
+const pGroup=id=>(PT[id]&&PT[id][2])||id;
+for(const[id,[t,tb,g,back]]of Object.entries(PT)){const p=$(id);if(!p)continue;const top=document.createElement("div");top.className="ptop";
+top.innerHTML=`<div class="phead">${back?`<button type="button" class="px pback" data-go="${g}" aria-label="Zurück zu Entdecken" title="Zurück"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>`:""}<h2 id="${id}-t" tabindex="-1">${t}</h2><button type="button" class="px pclose" aria-label="Schließen" title="Schließen (Esc)"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>`+(tb?`<div class="ptabs" role="tablist" aria-label="${t}">${PTABS[tb].map(([to,l])=>`<button type="button" role="tab" data-go="${to}" aria-controls="${to}" aria-selected="${to===id}"${to===id?' class="on"':""}>${l}</button>`).join("")}</div>`:"");
+p.prepend(top);p.setAttribute("role","dialog");p.setAttribute("aria-labelledby",id+"-t")}
+let pTrig=null;
+function orbitPop(open){const p=$("orbitPop"),b=$("orbitMore");if(!p||!b||p.hidden===!open)return;p.hidden=!open;b.setAttribute("aria-expanded",String(open));b.classList.toggle("on",open)}
+function closePanels(){panels.forEach(p=>p.hidden=true);document.querySelectorAll("[data-p]").forEach(b=>{b.classList.remove("on");b.setAttribute("aria-expanded","false")});orbitPop(false)}
+function closeAll(){const t=pTrig;closePanels();if(t&&t.isConnected)t.focus({preventScroll:true})}
+function openPanel(id,trig){const el=$(id);if(!el)return;closePanels();el.hidden=false;el.scrollTop=0;if(trig)pTrig=trig;
+document.querySelectorAll('[data-p="'+pGroup(id)+'"]').forEach(b=>{b.classList.add("on");b.setAttribute("aria-expanded","true")});
+if(id==="p-search"){renderQ();if(!matchMedia("(pointer: coarse)").matches)q.focus()}
+if(id=="p-time"){syncDt();setTT(st.simT-Date.now())}if(id=="p-tonight")renderTonight();if(id=="p-loc")$("mloc").textContent=locName}
+const focusHead=id=>{const h=$(id+"-t");if(h)h.focus({preventScroll:true})};
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=e=>{if(b.classList.contains("on")){closeAll();return}const id=b.id==="statusBtn"&&e.target.closest&&e.target.closest(".lpart")?"p-loc":b.dataset.p;openPanel(id,b);if(id!=="p-search")focusHead(id)});
+document.addEventListener("click",e=>{if(e.target.closest(".pclose")){closeAll();return}const g=e.target.closest("[data-go]");if(!g)return;const tab=g.closest(".ptabs"),to=g.dataset.go;openPanel(to);const f=tab&&$(to).querySelector('.ptabs [data-go="'+to+'"]');if(f)f.focus({preventScroll:true});else focusHead(to)});
+addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("orbitPop").hidden){e.preventDefault();e.stopImmediatePropagation();orbitPop(false);$("orbitMore").focus({preventScroll:true});return}if(panels.some(p=>!p.hidden)){e.preventDefault();e.stopImmediatePropagation();closeAll()}},true);
 const KIND={star:"Stern",bh:"Schwarzes Loch",qso:"Quasar",sun:"Stern"};
 const q=$("q"),qres=$("qres");let qcat="all";
 const NORM=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ß/g,"ss").replace(/[^a-z0-9*+\- ]/g," ").replace(/\s+/g," ").trim();
@@ -1613,9 +1816,11 @@ $("qcats").innerHTML=[["all","Alle"],["star","Sterne"],["planet","Planeten & Mon
 $("qcats").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;qcat=b.dataset.c;document.querySelectorAll("#qcats .chip").forEach(x=>x.classList.toggle("on",x==b));renderQ()};
 q.oninput=renderQ;q.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=qres.querySelector("button");if(b){e.preventDefault();b.click()}}});renderQ();
 const LY=[["planets","Planeten & Mond"],["star","Sterne"],["bh","Schwarze Löcher"],["qso","Quasare"],["grid","Gradnetz Himmel"],["hgrid","Gradnetz Horizont"],["lines","Sternbildlinien"],["cnames","Sternbildnamen"],["bounds","Sternbildgrenzen"],["labels","Beschriftungen"],["mw","Milchstraße"],["ground","Boden"]];
-const lay=$("layers");lay.innerHTML=LY.map(l=>`<button class="chip${st.lay[l[0]]?" on":""}" data-l="${l[0]}">${l[1]}</button>`).join("");
-lay.onclick=e=>{const b=e.target.closest("[data-l]");if(!b)return;const k=b.dataset.l;st.lay[k]=st.lay[k]?0:1;b.classList.toggle("on",!!st.lay[k]);b.setAttribute("aria-pressed",String(!!st.lay[k]))};
-function setReal(v){st.real=v;for(const [id,on] of [["realMode",v],["atlasMode",!v]]){const b=$(id);b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))}if(v){st.lay.ground=1;document.querySelector('[data-l="ground"]').classList.add("on")}}
+const LYG=[["Objekte",["planets","star","bh","qso"]],["Sternbilder",["lines","cnames","bounds"]],["Beschriftung, Netze und Umgebung",["labels","grid","hgrid","mw","ground"]]],LYN=Object.fromEntries(LY);
+const lay=$("layers");lay.innerHTML=LYG.map(([h,ks])=>`<div class="sec">${h}</div><div class="tgls">${ks.map(k=>`<button type="button" class="tgl${st.lay[k]?" on":""}" data-l="${k}" aria-pressed="${!!st.lay[k]}"><span>${LYN[k]}</span><i class="sw" aria-hidden="true"></i></button>`).join("")}</div>`).join("");
+function layOn(k,v){const b=lay.querySelector('[data-l="'+k+'"]');if(b){b.classList.toggle("on",!!v);b.setAttribute("aria-pressed",String(!!v))}}
+lay.onclick=e=>{const b=e.target.closest("[data-l]");if(!b)return;const k=b.dataset.l;st.lay[k]=st.lay[k]?0:1;layOn(k,st.lay[k])};
+function setReal(v){st.real=v;for(const [id,on] of [["realMode",v],["atlasMode",!v]]){const b=$(id);b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))}$("pollBox").hidden=!v;if(v){st.lay.ground=1;layOn("ground",1)}}
 $("realMode").onclick=()=>setReal(true);$("atlasMode").onclick=()=>setReal(false);$("pollution").oninput=e=>{st.pollution=+e.target.value;$("pollLabel").textContent=["Dunkler Landhimmel","Stadt","Helle Stadt","Innenstadt"][st.pollution]};
 const mmTog=$("mmTog");const mmUpd=()=>mmTog.setAttribute("aria-checked",mmOn?"true":"false");mmUpd();
 mmTog.onclick=()=>{mmOn=!mmOn;mmUpd();try{localStorage.setItem("sky-mm",mmOn?"1":"0")}catch(e){}};
@@ -1625,11 +1830,11 @@ hlChips.innerHTML=`<button class="chip" data-h="">Alle</button>`+Object.entries(
 const CONS=[...new Set(OBJ.filter(o=>o.con).map(o=>o.con.replace(/ \(.*\)/,"")))].sort((a,b)=>a.localeCompare(b,"de"));
 function fillCons(){const L=CONSD?[...new Set(CONSD.c.map(c=>c.n))]:CONS;L.sort((a,b)=>a.localeCompare(b,"de"));const v=hlCon.value;hlCon.innerHTML=`<option value="">Sternbild wählen …</option>`+L.map(c=>`<option>${esc(c)}</option>`).join("");hlCon.value=v}fillCons();
 function setHL(k,con){st.hl=k||null;st.hlCon=con||"";hlChips.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x.dataset.h===(st.hl&&st.hl!="con"?st.hl:"")));
-if(st.hl!="con")hlCon.value="";const label=st.hl?(st.hl=="con"?"Sternbild "+st.hlCon:HL[st.hl][0]):"";hlChip.hidden=!st.hl;hlChip.textContent=label?label+"  ×":"";$("mhl").textContent=label||"Nur bestimmte Objekte zeigen";
+if(st.hl!="con")hlCon.value="";const label=st.hl?(st.hl=="con"?"Sternbild "+st.hlCon:HL[st.hl][0]):"";hlChip.hidden=!st.hl;hlChip.textContent=label?label+"  ×":"";$("mhl").textContent=label?"Aktiv: "+label:"Derzeit ist nichts hervorgehoben.";$("tabView").classList.toggle("badge",!!st.hl);
 if(st.hl&&!st.sel){st.tfov=Math.max(st.fov,95);setup();const m=OBJ.filter(o=>HL[st.hl][1](o)).map(o=>ap(A,o.v)),up=m.filter(e=>e[2]>.05),use=up.length?up:m;
 let v=[0,0,0];use.forEach(e=>{v[0]+=e[0];v[1]+=e[1];v[2]+=e[2]});const n=Math.hypot(...v);if(n>1e-6){st.goto=[(Math.atan2(v[0],v[1])/D+360)%360,Math.max(up.length?5:-30,Math.min(70,Math.asin(v[2]/n)/D))]}
-if(st.hl=="con"&&CONSD){const cc=CONSD.c.find(z=>z.n===st.hlCon);if(cc){const e=ap(A,cc.pv);st.goto=[(Math.atan2(e[0],e[1])/D+360)%360,Math.max(-30,Math.min(70,Math.asin(e[2])/D))];if(e[2]<.05){st.lay.ground=0;const g=document.querySelector('[data-l="ground"]');if(g)g.classList.remove("on")}}}
-hlChip.textContent=st.hl=="con"?`${label}  ×`:`${label} · ${up.length}/${m.length} sichtbar  ×`;hlChip.title=`${up.length} von ${m.length} stehen gerade über dem Horizont`;if(!up.length)st.lay.ground=0,document.querySelector('[data-l="ground"]').classList.remove("on")}}
+if(st.hl=="con"&&CONSD){const cc=CONSD.c.find(z=>z.n===st.hlCon);if(cc){const e=ap(A,cc.pv);st.goto=[(Math.atan2(e[0],e[1])/D+360)%360,Math.max(-30,Math.min(70,Math.asin(e[2])/D))];if(e[2]<.05){st.lay.ground=0;layOn("ground",0)}}}
+hlChip.textContent=st.hl=="con"?`${label}  ×`:`${label} · ${up.length}/${m.length} sichtbar  ×`;hlChip.title=`${up.length} von ${m.length} stehen gerade über dem Horizont`;if(!up.length){st.lay.ground=0;layOn("ground",0)}}}
 hlChips.onclick=e=>{const b=e.target.closest("[data-h]");if(b)setHL(b.dataset.h)};
 hlCon.onchange=()=>{if(hlCon.value)setHL("con",hlCon.value);else setHL(null)};
 hlChip.onclick=()=>setHL(null);setHL(null);
@@ -1639,9 +1844,10 @@ function setSim(t,speed=1,live=false){st.simT=Math.max(TMIN,Math.min(TMAX,t));st
 let timeWall=Date.now();
 function advanceClock(){const now=Date.now(),d=Math.max(0,now-timeWall);timeWall=now;if(st.live){st.simT=now;return}const t=st.simT+d*st.speed;st.simT=Math.max(TMIN,Math.min(TMAX,t));if(t!==st.simT){st.speed=0;syncSpeeds()}}
 const SP=[[0,"Pause"],[-3600,"−1 Std/s"],[1,"1×"],[60,"1 Min/s"],[3600,"1 Std/s"],[86400,"1 Tag/s"]];
-const spd=$("speeds");spd.innerHTML=SP.map(s=>`<button class="chip" data-s="${s[0]}">${s[1]}</button>`).join("")+`<button class="chip on" data-s="now">Jetzt · Live</button>`;
-const syncSpeeds=()=>spd.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",st.live?x.dataset.s==="now":x.dataset.s!=="now"&&+x.dataset.s===st.speed));
-spd.onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;if(b.dataset.s=="now")setSim(Date.now(),1,true);else setSim(st.simT,+b.dataset.s,false);syncSpeeds();syncDt();setTT(st.simT-Date.now())};
+const spd=$("speeds"),liveBtn=$("liveBtn");spd.innerHTML=SP.map(s=>`<button type="button" class="chip" data-s="${s[0]}" aria-pressed="false">${s[1]}</button>`).join("");
+const syncSpeeds=()=>{spd.querySelectorAll(".chip").forEach(x=>{const on=!st.live&&+x.dataset.s===st.speed;x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))});liveBtn.classList.toggle("is-live",st.live);liveBtn.innerHTML=st.live?'<span class="live" style="margin:0 2px 0 0"></span>Live':"Zurück zu jetzt";liveBtn.title=st.live?"Die Anzeige läuft mit der aktuellen Zeit mit":"Zur aktuellen Zeit springen und live mitlaufen"};
+spd.onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;setSim(st.simT,+b.dataset.s,false);syncSpeeds();syncDt();setTT(st.simT-Date.now())};
+liveBtn.onclick=()=>{setSim(Date.now(),1,true);syncSpeeds();syncDt();setTT(0)};syncSpeeds();
 const dt=$("dt");
 function syncDt(){const d=new Date(st.simT-new Date(st.simT).getTimezoneOffset()*6e4);dt.value=d.toISOString().slice(0,16)}
 dt.onchange=()=>{const t=new Date(dt.value).getTime();if(!isNaN(t)){setSim(t,0);syncSpeeds();syncDt();setTT(st.simT-Date.now())}};
@@ -1663,10 +1869,11 @@ tt.oninput=()=>{const o=offOf(+tt.value);setSim(Date.now()+o,0);syncSpeeds();syn
 /* Ort */
 const pre=$("preset"),la=$("lat"),lo=$("lon");
 pre.innerHTML=`<option value="">Ort wählen …</option>`+PLACES.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join("");
-function setLoc(a,b,name){st.lat=a;st.lon=b;la.value=a;lo.value=b;locName=name||`${nf(a,2)}°, ${nf(b,2)}°`;try{localStorage.setItem("sky-loc",JSON.stringify([a,b]))}catch(e){}}
+function setLoc(a,b,name){st.lat=a;st.lon=b;la.value=a;lo.value=b;locName=name||`${nf(a,2)}°, ${nf(b,2)}°`;try{localStorage.setItem("sky-loc",JSON.stringify([a,b]))}catch(e){}const m=$("mloc");if(m)m.textContent=locName}
 let locName="";const known=PLACES.find(p=>p[1]==st.lat&&p[2]==st.lon);setLoc(st.lat,st.lon,known?known[0]:"");
 pre.onchange=()=>{const p=pre.value===""?null:PLACES[+pre.value];if(p)setLoc(p[1],p[2],p[0])};
 la.onchange=lo.onchange=()=>{if(!la.value.trim()||!lo.value.trim()){la.value=st.lat;lo.value=st.lon;return}const a=+la.value,b=+lo.value;if(a>=-90&&a<=90&&b>=-180&&b<=180){pre.value="";setLoc(a,b)}else{la.value=st.lat;lo.value=st.lon}};
+$("geoBtn").onclick=()=>{const m=$("geoMsg");m.hidden=false;if(!navigator.geolocation){m.textContent="Dieser Browser kann den Standort nicht bestimmen.";return}m.textContent="Standort wird bestimmt …";navigator.geolocation.getCurrentPosition(p=>{const a=Math.round(p.coords.latitude*100)/100,b=Math.round(p.coords.longitude*100)/100;pre.value="";setLoc(a,b,"Mein Standort");m.textContent=`Übernommen: ${nf(a,2)}° Breite, ${nf(b,2)}° Länge.`},err=>{m.textContent=err&&err.code===1?"Der Zugriff auf den Standort wurde nicht erlaubt. Wähle einen Ort aus der Liste oder gib Koordinaten ein.":"Der Standort konnte nicht bestimmt werden. Wähle einen Ort aus der Liste oder gib Koordinaten ein."},{timeout:10000,maximumAge:600000})};
 /* Heute Nacht */
 function altAt(v,t){const th=lst(t)*D,ph=st.lat*D;return Math.asin(Math.max(-1,Math.min(1,v[2]*Math.sin(ph)+Math.cos(ph)*(Math.cos(th)*v[0]+Math.sin(th)*v[1]))))/D}
 function azAt(v,t){const th=lst(t)*D,ph=st.lat*D,s=Math.sin(th),c=Math.cos(th),E=-s*v[0]+c*v[1],N=-Math.sin(ph)*c*v[0]-Math.sin(ph)*s*v[1]+Math.cos(ph)*v[2];return(Math.atan2(E,N)/D+360)%360}
@@ -1746,15 +1953,16 @@ $("openSize").onclick=openSize;$("closeSize").onclick=closeSize;
 /* Anleitung */
 const TOUR=[["Willkommen","Du startest im Sonnensystem – mit den echten Planetenpositionen von heute. Diese kurze Tour zeigt dir in einer Minute die Bedienung.",null],
 ["Zur Erde fliegen","Tippe auf die Erde: Du fliegst hinunter und siehst den Sternenhimmel über deinem Ort, live und genau jetzt. Zoomst du im Sonnensystem ganz heraus, landest du auf der Quasarkarte; am Sternenhimmel ganz herauszoomen bringt dich zurück zur Erde.",null],
-["Umsehen und zoomen","Mit einem Finger wischen dreht den Blick – mit Schwung gleitet er weiter. Zwei Finger auseinander oder das Mausrad zoomen genau an die Stelle, auf die du zeigst.",null],
-["Objekte antippen","Tippe einen Stern, ein Schwarzes Loch (Ring) oder einen Quasar (Kreuz) an: Die Ansicht fliegt hin und unten erscheint die Infokarte. Nach oben wischen zeigt alle Details.",null],
-["Sternbilder","Tippe auf die Linien oder in das Feld eines Sternbilds: Es öffnet sich räumlich, und du kannst es drehen und sehen, wie weit seine Sterne wirklich entfernt sind.",null],
+["Umsehen und zoomen","Ziehen mit Finger oder Maus dreht den Blick – mit Schwung gleitet er weiter. Zwei Finger auseinander, das Mausrad oder diese Knöpfe zoomen.","#zoomCtl"],
+["Objekte antippen","Tippe einen Stern, ein Schwarzes Loch (Ring) oder einen Quasar (Kreuz) an: Die Ansicht fliegt hin und die Infokarte erscheint. Auf dem Handy zeigt Hochwischen alle Details.",null],
+["Sternbilder","Tippe auf die Linien oder in das Feld eines Sternbilds: Es öffnet sich räumlich, und du siehst, wie weit seine Sterne wirklich entfernt sind.",null],
 ["Planetensysteme","Sterne mit gestricheltem Ring haben Planeten oder Begleiter. Zoome weiter hinein, um die Bahnen zu sehen – ein Tipp auf einen Planeten zeigt ihn groß mit allen Daten.",null],
-["Zurück ins Sonnensystem","Dieser Knopf bringt dich von überall wieder ins Sonnensystem.","#home"],
-["Minikarte","Zeigt von oben, wohin du gerade schaust. Antippen dreht den Blick dorthin. Ein- und ausschalten kannst du sie im Menü.","#mm"],
-["Suche","Finde jedes Objekt per Name oder Kategorie.",'[data-p="p-search"]'],
-["Menü","Hier findest du Zeitreise mit Tag-/Nachtkarte, Gradnetz (unter Ebenen), Hervorheben (nur bestimmte Objekte farbig), »Heute Nacht sehenswert«, Milchstraße von außen, Größenvergleich, Ort, Ebenen und diese Anleitung.",'[data-p="p-menu"]'],
-["Astrokarte","Zeigt die Erde im Verhältnis zu den Quasaren – Richtung und Entfernung bis an den Rand des beobachtbaren Universums.","#openMap"]];
+["Himmel und Sonnensystem","Mit diesen beiden Knöpfen wechselst du jederzeit zwischen dem Sternenhimmel über deinem Ort und dem Sonnensystem.","#home"],
+["Zeit","Lass die Zeit im Zeitraffer laufen, spule vor und zurück oder wähle ein genaues Datum. Im selben Fenster stellst du den Beobachtungsort ein – oder tippe oben auf Uhrzeit und Ort.","#tabTime"],
+["Ansicht","Wähle zwischen Atlas und Beobachtung, blende Sternbildlinien, Gradnetze und andere Ebenen ein und aus, hebe bestimmte Objekte hervor oder öffne die Legende.","#tabView"],
+["Entdecken","Astrokarte der Quasare, Milchstraße von außen, Größenvergleich, Physik-Labor, Tipps für heute Nacht und Weltraumwissen.","#tabExplore"],
+["Suche","Finde jedes Objekt per Name oder Kategorie. Am Computer öffnet die Taste / die Suche.","#searchBtn"],
+["Minikarte","Zeigt von oben, wohin du gerade schaust. Antippen dreht den Blick dorthin. Ein- und ausschalten kannst du sie unter »Ansicht«.","#mm"]];
 const tourEl=$("tour"),tring=$("tring"),tcard=$("tcard");let tourI=-1;
 function tourShow(){const s=TOUR[tourI];$("tst").textContent=`Schritt ${tourI+1} von ${TOUR.length}`;$("tti").textContent=s[0];$("ttx").textContent=s[1];$("tnext").textContent=tourI==TOUR.length-1?"Los geht’s":"Weiter";
 const el=s[2]&&document.querySelector(s[2]),ok=el&&el.getClientRects().length&&getComputedStyle(el).display!="none";tourEl.classList.toggle("noring",!ok);
@@ -1763,7 +1971,7 @@ if(r.top+r.height/2>innerHeight/2){tcard.style.top="auto";tcard.style.bottom=inn
 else{tring.style.display="none";tcard.style.top="auto";tcard.style.bottom="calc(env(safe-area-inset-bottom) + 96px)"}$("tnext").focus()}
 function startTour(){closePanels();closeMap();closeSize();closeGal();closeCon();tourI=0;tourEl.hidden=false;tourShow()}
 function endTour(){tourEl.hidden=true;tourI=-1;try{localStorage.setItem("sky-tour","1")}catch(e){}}
-$("tnext").onclick=()=>{tourI++;if(tourI>=TOUR.length)endTour();else tourShow()};$("tskip").onclick=endTour;$("startTour").onclick=startTour;
+$("tnext").onclick=()=>{tourI++;if(tourI>=TOUR.length)endTour();else tourShow()};$("tskip").onclick=endTour;$("startTour").onclick=startTour;document.querySelectorAll("[data-tour]").forEach(b=>b.onclick=startTour);
 // The tutorial remains available in the menu; no automatic overlay at startup.
 
 /* ---------- Astrokarte (3D, drehbar) ---------- */
@@ -2009,7 +2217,7 @@ if(pfE>22&&DPR>1){DPRC=Math.max(1,DPR-.25);size();pfN=0;pfUp=0;if(pfR)pfS++;pfR=
 function loop(now){advanceClock();const dtm=Math.min(100,Math.max(0,now-last));last=now;if(!$("lab").hidden){last0=now;labFrame(now,dtm);requestAnimationFrame(loop);return}if(BH3.full){last0=now;requestAnimationFrame(loop);return}SYSV.on=false;perfTune(now-last0);FDT=Math.min(100,Math.max(1,now-last0));last0=now;SUN.v=sunPos(st.simT);updateSkyBodies();
 if(st.goto&&!(st.sel&&st.track)){let d=((st.goto[0]-st.az+540)%360)-180;st.az=(st.az+d*ek(.1)+360)%360;st.alt+=(st.goto[1]-st.alt)*ek(.1);if(Math.abs(d)<.3&&Math.abs(st.goto[1]-st.alt)<.3)st.goto=null}
 if(st.sel&&st.track){setup();const[a,z]=altaz(st.sel.v);let d=((z-st.az+540)%360)-180;st.az=(st.az+d*ek(.12)+360)%360;st.alt+=(Math.max(-85,Math.min(89.5,a))-st.alt)*ek(.12)}
-st.fov+=(st.tfov-st.fov)*ek(.07);if(orbitTarget!==null){KT+=(orbitTarget-KT)*ek(.13);if(Math.abs(orbitTarget-KT)<.002){KT=orbitTarget;orbitTarget=null}}const solar=st.sel===SUN&&sysMode()&&st.fov<12;compactMix+=((solar&&orbitCompact&&!focus&&!orbitInner?1:0)-compactMix)*ek(.13);if(compactMix<.001)compactMix=0;if(compactMix>.999)compactMix=1;document.body.classList.toggle("solar",solar);$("orbitControls").hidden=!solar||!!focus;
+st.fov+=(st.tfov-st.fov)*ek(.07);if(orbitTarget!==null){KT+=(orbitTarget-KT)*ek(.13);if(Math.abs(orbitTarget-KT)<.002){KT=orbitTarget;orbitTarget=null}}const solar=st.sel===SUN&&sysMode()&&st.fov<12;compactMix+=((solar&&orbitCompact&&!focus&&!orbitInner?1:0)-compactMix)*ek(.13);if(compactMix<.001)compactMix=0;if(compactMix>.999)compactMix=1;document.body.classList.toggle("solar",solar);$("orbitControls").hidden=!solar||!!focus;uiSync(solar);
 if(!REDUCED.matches&&!ptr.size&&Math.abs(vel[0])+Math.abs(vel[1])>.01){pan(vel[0]*dtm,vel[1]*dtm);const fr=Math.exp(-dtm/135);vel=[vel[0]*fr,vel[1]*fr]}
 if(!cvEl.hidden)drawCon(dtm);else if(!galEl.hidden)drawGal(dtm);else if(!szEl.hidden){if(szMode=="cmp")drawCmp();else drawSize(now/1000)}else if(mapEl.hidden){frame();const da=Math.max(diveStep(now),ascStep(now));if(da>0&&!REDUCED.matches){const g=cx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.7);g.addColorStop(0,`rgba(34,67,112,${da*.72})`);g.addColorStop(1,`rgba(4,9,24,${da*.92})`);cx.fillStyle=g;cx.fillRect(0,0,W,H)}}else drawMap(dtm);
 if(now-tick>500){tick=now;const d=new Date(st.simT);const today=new Date().toDateString()==d.toDateString();clock.innerHTML=esc((today?"":d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"})+" ")+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}))+(st.live?'<span class="live" title="Live"></span>':st.speed===0?" · Pause":" · ×"+esc(nf(st.speed)));
@@ -2018,8 +2226,8 @@ requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 SUN.v=sunPos(st.simT);st.az=180;st.alt=35;setup();
 function openSolar(){select(SUN);info.hidden=true;st.fov=st.tfov=2.2;orbitInner=false;orbitCompact=true;compactMix=1;sysZ=sysZt=1;sysOff=sysOffT=[0,0];orbitTarget=null;syncOrbit()}
-function syncOrbit(){const a=$("orbitRotate"),b=$("orbitTilt");a.textContent=orbitDrag?"Drehen":"Verschieben";a.classList.toggle("on",orbitDrag);a.setAttribute("aria-pressed",String(orbitDrag));b.textContent=orbitEx===1?"Höhe ×6":"Höhe ×6 an";b.classList.toggle("on",orbitEx!==1);b.setAttribute("aria-pressed",String(orbitEx!==1));$("orbitHint").textContent=(orbitDrag?"Ziehen: 3D drehen":"Ziehen: verschieben")+" · "+(orbitEx===1?"Reale Bahnneigungen":"Bahn-Höhe 6× überhöht")+" · Zwei Finger: Zoom · Körper vergrößert";$("orbitInner").textContent=orbitInner?"Alle Planeten":"Innere Planeten";const sc=$("orbitScale");sc.textContent=orbitCompact&&!orbitInner?"Kompakte Abstände":"Reale Abstände";sc.classList.toggle("on",orbitCompact&&!orbitInner);sc.setAttribute("aria-pressed",String(orbitCompact&&!orbitInner))}
-$("orbitRotate").onclick=()=>{orbitDrag=!orbitDrag;syncOrbit()};$("orbitTilt").onclick=()=>{orbitEx=orbitEx===1?6:1;if(orbitEx===6)orbitTarget=.24;syncOrbit()};$("orbitTop").onclick=()=>{orbitTarget=KT>.9?.32:1};$("orbitInner").onclick=()=>{orbitInner=!orbitInner;sysZt=orbitInner?18:1;sysOffT=[0,0];syncOrbit()};$("orbitScale").onclick=()=>{if(orbitInner){orbitInner=false;sysZt=1;orbitCompact=true}else orbitCompact=!orbitCompact;syncOrbit()};$("orbitData").onclick=()=>{if(info.hidden){showInfo(SUN);info.classList.remove("min")}else info.hidden=true};openSolar();
+function syncOrbit(){const seg=(id,on)=>{const b=$(id);b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))};seg("dragRot",orbitDrag);seg("dragPan",!orbitDrag);const comp=orbitCompact&&!orbitInner;seg("scaleC",comp);seg("scaleR",!comp);$("orbitInner").setAttribute("aria-checked",String(orbitInner));$("orbitTilt").setAttribute("aria-checked",String(orbitEx!==1));$("orbitHint").textContent=(orbitDrag?"Ziehen: 3D drehen":"Ziehen: verschieben")+" · "+(orbitEx===1?"reale Bahnneigungen":"Bahnhöhe 6× überhöht")+" · zwei Finger oder Mausrad: zoomen · Umschalt + Ziehen: Bahnebene neigen · Körper vergrößert dargestellt."}
+$("dragRot").onclick=()=>{orbitDrag=true;syncOrbit()};$("dragPan").onclick=()=>{orbitDrag=false;syncOrbit()};$("orbitTilt").onclick=()=>{orbitEx=orbitEx===1?6:1;if(orbitEx===6)orbitTarget=.24;syncOrbit()};$("orbitTop").onclick=()=>{orbitTarget=KT>.9?.32:1};$("orbitInner").onclick=()=>{orbitInner=!orbitInner;sysZt=orbitInner?18:1;sysOffT=[0,0];syncOrbit()};$("scaleC").onclick=()=>{if(orbitInner){orbitInner=false;sysZt=1}orbitCompact=true;syncOrbit()};$("scaleR").onclick=()=>{orbitCompact=false;syncOrbit()};$("orbitData").onclick=()=>{if(info.hidden){showInfo(SUN);info.classList.remove("min")}else info.hidden=true};$("orbitMore").onclick=()=>orbitPop($("orbitPop").hidden);document.addEventListener("pointerdown",e=>{if(!$("orbitPop").hidden&&!e.target.closest("#orbitControls"))orbitPop(false)});openSolar();
 /* ---------- Physik-Labor (V3, ohne externe Bibliotheken) ---------- */
 const LAB=$('lab'),LC=$('labCanvas'),LG=LC.getContext('2d');
 const TAU=Math.PI*2, LCL=(x,a,b)=>Math.max(a,Math.min(b,x)), LNUM=(n,d=2)=>Number(n).toLocaleString('de-DE',{maximumFractionDigits:d});
@@ -2072,7 +2280,7 @@ function labDraw(){if(LAB.hidden)return;LS.dirty=false;const b=LC.getBoundingCli
 let labLastDraw=0,labLastUI=0;
 function labFrame(now,dt){const p=LS.p,d=Math.min(.05,dt/1000);if(!LS.pause){if(LS.i===0)LS.phase=(LS.phase+d*TAU/p.period*p.rate)%TAU;else if(LS.i===1){LS.time=Math.min(100,LS.time+d*3*p.rate);p.stage=LS.time;LS.phase+=d;if(LS.time>=100){LS.pause=true;labPauseText()}}else if(LS.i===3){const pl=LS.planet;pl.accum+=d*p.rate;let n=0;while(pl.accum>=1&&n++<120){pxStep(1);pl.accum-=1}}else if(LS.i===4){LS.scale=Math.min(27,LS.scale+d*p.rate);p.scale=LS.scale;LS.phase+=d;if(LS.scale>=27){LS.pause=true;labPauseText()}}else if(LS.i===5){LS.time+=d;LS.phase+=d*Math.sqrt(1-1/p.r)*Math.sqrt(1-p.v*p.v)}}if(now-labLastUI>110){labLastUI=now;if(LS.i===1)labSet('stage',LS.time,true);if(LS.i===4)labSet('scale',LS.scale,true)}if(now-labLastDraw>22){labLastDraw=now;const b=LC.getBoundingClientRect();if(LS.dirty||b.width!==LW||b.height!==LH||(!LS.pause&&LS.i!==2))labDraw()}}
 
-const updateBar=()=>document.documentElement.style.setProperty("--barH",(document.querySelector(".bar").offsetHeight+6)+"px");updateBar();if(typeof ResizeObserver!=="undefined")new ResizeObserver(updateBar).observe(document.querySelector(".bar"));
+const barEl=document.querySelector(".bar"),updateBar=()=>{const r=barEl.getBoundingClientRect();document.documentElement.style.setProperty("--barH",Math.round(Math.max(56,innerHeight-r.top+6))+"px")};updateBar();addEventListener("resize",updateBar);if(typeof ResizeObserver!=="undefined")new ResizeObserver(updateBar).observe(barEl);
 function cameraButton(f){if(!mainCameraActive())return;closePanels();camClear();zoomBy(f,CX,CY)}
 function resetOrbitCamera(){
   camClear();KT=.55;ROT=-.12;ORBY=.38;orbitTarget=null;sysZ=sysZt=orbitInner?18:1;
@@ -2094,6 +2302,14 @@ addEventListener("keydown",e=>{
   else return;
   e.preventDefault();
 });
+/* Bedienung V4: aktiver Bereich in der Leiste, Infokarte, Tastenkürzel / */
+let uiS=-1;
+function uiSync(solar){const io=!info.hidden;document.body.classList.toggle("info-open",io);const k=(solar?1:0)+(io?2:0)+(KT>.9?4:0)+(st.sel===SUN?8:0);if(k===uiS)return;uiS=k;
+const sky=$("skyBack"),sys=$("home");sky.classList.toggle("cur",!solar);sys.classList.toggle("cur",solar);if(solar){sys.setAttribute("aria-current","page");sky.removeAttribute("aria-current")}else{sky.setAttribute("aria-current","page");sys.removeAttribute("aria-current")}
+$("orbitData").setAttribute("aria-pressed",String(io&&st.sel===SUN));$("orbitTop").setAttribute("aria-pressed",String(KT>.9))}
+function infoClose(){if(st.sel===SUN&&sysMode()){if(focus)unfocus(true);info.hidden=true}else deselect()}
+addEventListener("keydown",e=>{if(e.key!=="/"||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.("input,select,textarea,[contenteditable=true]")||!mainCameraActive())return;e.preventDefault();openPanel("p-search",$("searchBtn"))});
+
 }
 </script>
 </body>
